@@ -259,6 +259,12 @@
       margin-top: 12px;
     }
 
+    .meta-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .round-pill {
       font-size: 0.82rem;
       font-weight: 700;
@@ -293,6 +299,10 @@
       color: var(--white);
       transform: translate(-1px, -1px);
       box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .icon-btn.is-muted {
+      opacity: 0.6;
     }
 
     /* Main Content */
@@ -485,7 +495,7 @@
       flex-shrink: 0;
     }
 
-    /* Middle Invert Button (centered text, no spin, shadow at rest AND on hover) */
+    /* Middle Invert Button */
     .vs-column {
       display: flex;
       flex-direction: column;
@@ -506,7 +516,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 4px 4px 0 var(--black);
-      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
     }
 
     .swap-btn svg {
@@ -520,6 +530,14 @@
       box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.32);
     }
 
+    .swap-btn:active:not(:disabled),
+    .swap-btn.is-key-active:not(:disabled) {
+      background: var(--black);
+      color: var(--white);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+    }
+
     .vs-label {
       font-size: 0.74rem;
       font-weight: 700;
@@ -530,7 +548,7 @@
       width: 100%;
     }
 
-    /* Fixed-Space Dock below cards (matches new 2.html switch behavior, zero jump) */
+    /* Fixed-Space Dock below cards */
     .action-dock {
       display: grid;
       margin-top: 22px;
@@ -575,7 +593,7 @@
       text-transform: uppercase;
       box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28);
       min-width: 248px;
-      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
     }
 
     .btn-primary svg,
@@ -588,6 +606,12 @@
       color: var(--black);
       transform: translate(-1px, -1px);
       box-shadow: 6px 6px 0 var(--black);
+    }
+
+    .btn-primary:active:not(:disabled),
+    .btn-primary.is-key-active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
     }
 
     .btn-secondary {
@@ -605,7 +629,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       box-shadow: 4px 4px 0 var(--black);
-      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+      transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
     }
 
     .btn-secondary:hover:not(:disabled) {
@@ -615,13 +639,18 @@
       box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
     }
 
+    .btn-secondary:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+
     .helper-hint {
       font-size: 0.82rem;
       opacity: 0.65;
       text-align: center;
     }
 
-    /* Result Reveal Panel (overlaps same dock grid-area -> zero layout shift) */
+    /* Result Reveal Panel */
     .result-panel {
       border: 2px solid var(--black);
       border-radius: var(--radius-lg);
@@ -1211,13 +1240,27 @@
 
     <div class="sub-meta">
       <div id="round-pill" class="round-pill">00 / 00</div>
-      <button id="info-btn" class="icon-btn" aria-label="About ChromaZero">
-        <svg data-icon="info" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <circle cx="12" cy="12" r="9"/>
-          <line x1="12" y1="11" x2="12" y2="16"/>
-          <circle cx="12" cy="7.5" r="0.8" fill="currentColor"/>
-        </svg>
-      </button>
+      <div class="meta-actions">
+        <button id="sound-btn" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="sound-icon-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button id="info-btn" class="icon-btn" aria-label="About ChromaZero">
+          <svg data-icon="info" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="11" x2="12" y2="16"/>
+            <circle cx="12" cy="7.5" r="0.8" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <main class="main">
@@ -1329,7 +1372,7 @@
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
             </button>
-            <p id="helper-hint" class="helper-hint">Tap Invert to swap colors, then confirm your choice.</p>
+            <p id="helper-hint" class="helper-hint">Tap Invert (Space) to swap colors, then confirm (Enter).</p>
           </div>
 
           <!-- Vote Result Reveal -->
@@ -1494,7 +1537,7 @@
         <strong>ChromaZero</strong> asks one simple question: if two companion products could only have <strong>Black</strong> or <strong>White</strong> packaging, which deserves which?
       </p>
       <p style="line-height:1.6; opacity:0.8; font-size:0.94rem;">
-        Use <strong>Invert</strong> to flip the pairing, then confirm to see how your instinct compares with voters worldwide.
+        Use <strong>Invert</strong> (or <strong>Space</strong>) to flip the pairing, then confirm (or <strong>Enter</strong>) to see how your instinct compares with voters worldwide.
       </p>
     </div>
   </div>
@@ -1574,6 +1617,140 @@
     updateFallbackFavicon();
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateFallbackFavicon);
 
+    /* ---------- Tactile Web Audio Sound Engine ---------- */
+    let audioCtx = null;
+    let isMuted = localStorage.getItem('cz_muted') === '1';
+
+    function getAudioCtx() {
+      if (isMuted) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playNoiseBurst(ctx, duration, filterFreq, gainVal) {
+      const len = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = filterFreq;
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    }
+
+    function playTone(ctx, { freqStart, freqEnd = freqStart, duration = 0.08, type = 'sine', gainVal = 0.12, delay = 0 }) {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.01);
+    }
+
+    function playClickSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      playNoiseBurst(ctx, 0.022, 2400, 0.09);
+      playTone(ctx, { freqStart: 760, freqEnd: 420, duration: 0.028, type: 'triangle', gainVal: 0.06 });
+    }
+
+    function playInvertSound(toABlack) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      playNoiseBurst(ctx, 0.028, toABlack ? 1900 : 2600, 0.12);
+      playTone(ctx, {
+        freqStart: toABlack ? 320 : 240,
+        freqEnd: toABlack ? 210 : 350,
+        duration: 0.065,
+        type: 'triangle',
+        gainVal: 0.13
+      });
+    }
+
+    function playConfirmSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      playNoiseBurst(ctx, 0.032, 1600, 0.14);
+      playTone(ctx, { freqStart: 190, freqEnd: 95, duration: 0.08, type: 'sine', gainVal: 0.18 });
+      playTone(ctx, { freqStart: 540, freqEnd: 540, duration: 0.09, type: 'sine', gainVal: 0.07, delay: 0.015 });
+    }
+
+    function playRevealSound(isMajority) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (isMajority) {
+        playTone(ctx, { freqStart: 440, duration: 0.14, type: 'sine', gainVal: 0.08, delay: 0.05 });
+        playTone(ctx, { freqStart: 660, duration: 0.22, type: 'sine', gainVal: 0.09, delay: 0.12 });
+      } else {
+        playTone(ctx, { freqStart: 440, duration: 0.13, type: 'triangle', gainVal: 0.07, delay: 0.05 });
+        playTone(ctx, { freqStart: 370, duration: 0.2, type: 'triangle', gainVal: 0.07, delay: 0.13 });
+      }
+    }
+
+    function playCompleteSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        playTone(ctx, { freqStart: freq, duration: 0.26, type: 'sine', gainVal: 0.075, delay: idx * 0.07 });
+      });
+    }
+
+    const soundBtn = document.getElementById('sound-btn');
+    const soundIconOn = document.getElementById('sound-icon-on');
+    const soundIconOff = document.getElementById('sound-icon-off');
+
+    function syncSoundBtn() {
+      soundIconOn.classList.toggle('hidden', isMuted);
+      soundIconOff.classList.toggle('hidden', !isMuted);
+      soundBtn.classList.toggle('is-muted', isMuted);
+      soundBtn.setAttribute('aria-label', isMuted ? 'Unmute Sound' : 'Mute Sound');
+    }
+    syncSoundBtn();
+
+    soundBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      localStorage.setItem('cz_muted', isMuted ? '1' : '0');
+      syncSoundBtn();
+      if (!isMuted) playClickSound();
+    });
+
+    function flashKeyActive(el) {
+      el.classList.add('is-key-active');
+      setTimeout(() => el.classList.remove('is-key-active'), 130);
+    }
+
+    /* ---------- Firebase Setup ---------- */
     const firebaseConfig = {
       apiKey: "AIzaSyDAdGaWipYVQsSnMugWND1uvJN0Eh_94Q4",
       authDomain: "chromazero-21b5e.firebaseapp.com",
@@ -1853,18 +2030,19 @@
       applyVisualSelection();
     }
 
-    // Only Invert swaps the two colors
-    swapBtn.addEventListener('click', () => {
-      if (hasConfirmed) return;
+    function triggerInvert() {
+      if (hasConfirmed || gameView.classList.contains('hidden')) return;
       selection = selection === 'A_BLACK' ? 'A_WHITE' : 'A_BLACK';
+      playInvertSound(selection === 'A_BLACK');
       applyVisualSelection();
-    });
+    }
 
-    confirmBtn.addEventListener('click', async () => {
-      if (!selection || hasConfirmed) return;
+    async function triggerConfirm() {
+      if (!selection || hasConfirmed || gameView.classList.contains('hidden')) return;
       hasConfirmed = true;
       confirmBtn.disabled = true;
       swapBtn.disabled = true;
+      playConfirmSound();
 
       const pair = pairs[currentIndex];
       const field = selection === 'A_BLACK' ? 'votesABlack' : 'votesAWhite';
@@ -1898,6 +2076,7 @@
 
       const prodAColor = selection === 'A_BLACK' ? 'Black' : 'White';
       const prodBColor = selection === 'A_BLACK' ? 'White' : 'Black';
+      const isMajority = agreePct >= 50;
 
       sessionResults.push({
         pairId: pair.id,
@@ -1908,7 +2087,7 @@
         agreePct,
         disagreePct,
         totalVotes,
-        isMajority: agreePct >= 50
+        isMajority
       });
 
       const copy = buildResultCopy(
@@ -1938,14 +2117,60 @@
       confirmWrap.classList.add('is-hidden-layer');
       resultPanel.classList.add('is-visible');
       progressFill.style.width = `${((currentIndex + 1) / pairs.length) * 100}%`;
-    });
+      playRevealSound(isMajority);
+    }
 
-    nextBtn.addEventListener('click', () => {
+    function triggerNext() {
+      if (!hasConfirmed || gameView.classList.contains('hidden')) return;
+      playClickSound();
       if (currentIndex < pairs.length - 1) {
         currentIndex++;
         renderPair();
       } else {
         showEndScreen();
+      }
+    }
+
+    swapBtn.addEventListener('click', triggerInvert);
+    confirmBtn.addEventListener('click', triggerConfirm);
+    nextBtn.addEventListener('click', triggerNext);
+
+    /* ---------- Keyboard Shortcuts: Space (Invert) & Enter (Confirm / Next) ---------- */
+    document.addEventListener('keydown', (e) => {
+      const anyModalOpen = document.querySelector('.modal-backdrop.is-open');
+
+      if (e.key === 'Escape' && anyModalOpen) {
+        playClickSound();
+        anyModalOpen.classList.remove('is-open');
+        return;
+      }
+
+      if (anyModalOpen || gameView.classList.contains('hidden')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (e.repeat || hasConfirmed) return;
+        flashKeyActive(swapBtn);
+        triggerInvert();
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        const active = document.activeElement;
+        if (active && active !== document.body && !['swap-btn', 'confirm-btn', 'next-btn'].includes(active.id)) {
+          return;
+        }
+        e.preventDefault();
+        if (e.repeat) return;
+
+        if (!hasConfirmed) {
+          flashKeyActive(confirmBtn);
+          triggerConfirm();
+        } else if (resultPanel.classList.contains('is-visible')) {
+          flashKeyActive(nextBtn);
+          triggerNext();
+        }
       }
     });
 
@@ -1953,6 +2178,7 @@
       gameView.classList.add('hidden');
       endView.classList.add('is-visible');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      playCompleteSound();
 
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
@@ -2061,6 +2287,7 @@
     }
 
     async function generateShareCard() {
+      playClickSound();
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
@@ -2228,6 +2455,7 @@
     document.getElementById('share-image-btn').addEventListener('click', generateShareCard);
 
     document.getElementById('native-share-btn').addEventListener('click', async () => {
+      playClickSound();
       const shareUrl = window.location.href;
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
@@ -2252,6 +2480,7 @@
     });
 
     document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
+      playClickSound();
       const shareUrl = window.location.href;
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
@@ -2273,11 +2502,13 @@
     }
 
     document.getElementById('download-img-btn').addEventListener('click', () => {
+      playClickSound();
       downloadShareImage();
       showToast("Saved chromazero-results.png");
     });
 
     document.getElementById('copy-link-btn').addEventListener('click', async () => {
+      playClickSound();
       try {
         await navigator.clipboard.writeText(window.location.href);
         showToast("Game link copied!");
@@ -2287,6 +2518,7 @@
     });
 
     document.getElementById('play-again-btn').addEventListener('click', () => {
+      playClickSound();
       endView.classList.remove('is-visible');
       gameView.classList.remove('hidden');
       currentIndex = 0;
@@ -2295,20 +2527,29 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    document.getElementById('retry-btn').addEventListener('click', initGame);
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      playClickSound();
+      initGame();
+    });
 
     document.getElementById('info-btn').addEventListener('click', () => {
+      playClickSound();
       document.getElementById('info-modal').classList.add('is-open');
     });
     document.getElementById('close-info-modal').addEventListener('click', () => {
+      playClickSound();
       document.getElementById('info-modal').classList.remove('is-open');
     });
     document.getElementById('close-share-modal').addEventListener('click', () => {
+      playClickSound();
       document.getElementById('share-modal').classList.remove('is-open');
     });
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('is-open');
+        if (e.target === modal) {
+          playClickSound();
+          modal.classList.remove('is-open');
+        }
       });
     });
 
