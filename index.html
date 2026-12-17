@@ -5,6 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChromaZero | Global Packaging Verdict</title>
   <meta name="description" content="If these 2 products were to have packaging, what color would it be? Vote Black or White and see how the world thinks." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://playchromazero.github.io/" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://playchromazero.github.io/" />
+  <meta property="og:title" content="ChromaZero | Global Packaging Verdict" />
+  <meta property="og:description" content="If these 2 products were to have packaging, what color would it be? Vote Black or White and see how the world thinks." />
+  <meta property="og:image" content="https://playchromazero.github.io/images/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image" content="https://playchromazero.github.io/images/og-square.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="1200" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://playchromazero.github.io/" />
+  <meta name="twitter:title" content="ChromaZero | Global Packaging Verdict" />
+  <meta name="twitter:description" content="If these 2 products were to have packaging, what color would it be? Vote Black or White and see how the world thinks." />
+  <meta name="twitter:image" content="https://playchromazero.github.io/images/twitter-card.png" />
 
   <!-- Adaptive Favicon (Black in Light Mode, White in Dark Mode) -->
   <link id="favicon-light" rel="icon" type="image/svg+xml" media="(prefers-color-scheme: light)"
@@ -34,6 +56,16 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    /* Remove all tabbing / focus outline visuals */
+    *:focus,
+    *:focus-visible {
+      outline: none !important;
+    }
+
+    button::-moz-focus-inner {
+      border: 0;
     }
 
     /* Hide scrollbars visually while keeping scrolling active */
@@ -234,13 +266,15 @@
       color: var(--black);
     }
 
-    /* Progress Bar (No border line above it) */
+    /* Progress Bar */
     .progress-track {
+      position: relative;
       width: 100%;
       height: 6px;
       background: rgba(0, 0, 0, 0.12);
       border-radius: 999px;
       overflow: hidden;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
     }
 
     .progress-fill {
@@ -724,7 +758,7 @@
       margin-bottom: 14px;
     }
 
-    /* Split Percentage Bar */
+    /* Split Percentage Bar (clean edge-to-edge fill with ::after border) */
     .split-bar-labels {
       display: flex;
       justify-content: space-between;
@@ -736,21 +770,33 @@
     }
 
     .split-bar {
+      position: relative;
       height: 26px;
-      border: 1.5px solid var(--black);
       border-radius: 999px;
       display: flex;
       overflow: hidden;
       background: var(--white);
       font-variant-numeric: tabular-nums;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+    }
+
+    .split-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--black);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
     }
 
     .split-fill-agree {
+      height: 100%;
       background: var(--black);
       color: var(--white);
       display: flex;
       align-items: center;
-      padding-left: 12px;
+      padding-left: 14px;
       font-size: 0.76rem;
       font-weight: 700;
       white-space: nowrap;
@@ -759,6 +805,7 @@
     }
 
     .split-fill-disagree {
+      height: 100%;
       flex: 1;
       min-width: 0;
       background: var(--white);
@@ -766,7 +813,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 12px;
+      padding-right: 14px;
       font-size: 0.76rem;
       font-weight: 700;
       white-space: nowrap;
@@ -832,20 +879,33 @@
     }
 
     .end-ratio-bar {
+      position: relative;
       height: 14px;
-      border: 1.5px solid var(--white);
       border-radius: 999px;
       display: flex;
       overflow: hidden;
       background: var(--black);
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+    }
+
+    .end-ratio-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--white);
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 2;
     }
 
     .end-ratio-maj {
+      height: 100%;
       background: var(--white);
       flex-shrink: 0;
     }
 
     .end-ratio-min {
+      height: 100%;
       flex: 1;
       background: var(--black);
     }
@@ -1191,8 +1251,26 @@
         padding: 14px 16px 28px;
       }
 
+      /* Mobile Header: [Logo] chromazero (left) ... global packaging verdict (right) */
       .header {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
         gap: 8px;
+      }
+
+      .header-center {
+        order: 1;
+        flex-shrink: 0;
+      }
+
+      .header-left {
+        order: 2;
+        margin-right: auto;
+      }
+
+      .header-right {
+        order: 3;
       }
 
       .brand-verdict {
@@ -1200,8 +1278,8 @@
       }
 
       .brand-logo {
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
       }
 
       .share-btn-grid {
@@ -1244,7 +1322,7 @@
       </div>
     </header>
 
-    <!-- Progress Bar (No line above it) -->
+    <!-- Progress Bar -->
     <div class="progress-track">
       <div id="progress-fill" class="progress-fill"></div>
     </div>
@@ -1306,7 +1384,7 @@
         </div>
 
         <div class="arena">
-          <!-- Product A (display only, controlled via Invert) -->
+          <!-- Product A -->
           <article id="card-a" class="product-card" aria-label="Product A">
             <div class="card-top">
               <span class="card-index">01</span>
@@ -1344,7 +1422,7 @@
             </button>
           </div>
 
-          <!-- Product B (display only, controlled via Invert) -->
+          <!-- Product B -->
           <article id="card-b" class="product-card" aria-label="Product B">
             <div class="card-top">
               <span class="card-index">02</span>
@@ -1373,9 +1451,8 @@
           </article>
         </div>
 
-        <!-- Fixed-Space Dock (Confirm + Result share the exact same area -> zero screen shift) -->
+        <!-- Fixed-Space Dock -->
         <div class="action-dock">
-          <!-- Confirm Action -->
           <div id="confirm-wrap" class="dock-layer action-bar">
             <button id="confirm-btn" class="btn-primary">
               <span>Confirm Selection</span>
@@ -1386,7 +1463,6 @@
             <p id="helper-hint" class="helper-hint">Tap Invert (Space) to swap colors, then confirm (Enter).</p>
           </div>
 
-          <!-- Vote Result Reveal -->
           <div id="result-panel" class="dock-layer result-panel">
             <div class="result-grid">
               <div>
@@ -1644,7 +1720,7 @@
     const audioPool = {};
 
     function hasAudioPayload(uri) {
-      return typeof uri === 'string' && !/^data:[^;]*;base64,\s*$/i.test(uri.trim());
+      return typeof uri === 'string' && !/^data:[^;]*;base64,\s*$/i.test(uri.trim()) && uri.trim().length > 0;
     }
 
     function playSound(key, delayMs = 0) {
@@ -1685,29 +1761,12 @@
       }
     });
 
-    function playClickSound() {
-      playSound('click');
-    }
-
-    function playInvertSound() {
-      playSound('invert');
-    }
-
-    function playConfirmSound() {
-      playSound('confirm');
-    }
-
-    function playRevealSound(isMajority) {
-      playSound(isMajority ? 'majority_next' : 'minority_next', 80);
-    }
-
-    function playNextResultSound() {
-      playSound('next_result');
-    }
-
-    function playCompleteSound(isMajority) {
-      playSound(isMajority ? 'majority_final' : 'minority_final', 120);
-    }
+    function playClickSound() { playSound('click'); }
+    function playInvertSound() { playSound('invert'); }
+    function playConfirmSound() { playSound('confirm'); }
+    function playRevealSound(isMajority) { playSound(isMajority ? 'majority_next' : 'minority_next', 80); }
+    function playNextResultSound() { playSound('next_result'); }
+    function playCompleteSound(isMajority) { playSound(isMajority ? 'majority_final' : 'minority_final', 120); }
 
     const soundBtn = document.getElementById('sound-btn');
     const soundIconOn = document.getElementById('sound-icon-on');
@@ -1821,7 +1880,6 @@
       const statRarePct = document.getElementById('stat-rare-pct');
       const avgNote = document.getElementById('avg-agreement-note');
 
-      // Start everything cleanly at 0
       endRatioMaj.style.width = '0%';
       endBigStat.textContent = '0% In Majority';
       legendMaj.textContent = 'Majority: 0% (0)';
@@ -2160,7 +2218,6 @@
     function renderPair() {
       cancelRoundAnim();
       const pair = pairs[currentIndex];
-      // Start each pair with an unbiased random initial color assignment
       selection = Math.random() < 0.5 ? 'A_BLACK' : 'A_WHITE';
       hasConfirmed = false;
 
@@ -2170,7 +2227,6 @@
       nameA.textContent = pair.productA.name;
       nameB.textContent = pair.productB.name;
 
-      // Reset round percentage bar back to 0% before the next reveal
       barAgree.style.width = '0%';
       barAgree.textContent = '';
       barDisagree.textContent = '';
@@ -2234,6 +2290,12 @@
         pairId: pair.id,
         productA: pair.productA.name,
         productB: pair.productB.name,
+        iconPathA: pair.productA?.iconPath || '',
+        iconModeA: pair.productA?.iconMode || 'fill',
+        iconViewBoxA: pair.productA?.iconViewBox || '0 0 24 24',
+        iconPathB: pair.productB?.iconPath || '',
+        iconModeB: pair.productB?.iconMode || 'fill',
+        iconViewBoxB: pair.productB?.iconViewBox || '0 0 24 24',
         prodAColor,
         prodBColor,
         agreePct,
@@ -2257,7 +2319,6 @@
 
       nextBtnText.textContent = currentIndex === pairs.length - 1 ? "Final Results" : "Next Pair";
 
-      // Crossfade inside the fixed-height dock (zero screen jump)
       confirmWrap.classList.add('is-hidden-layer');
       resultPanel.classList.add('is-visible');
       progressFill.style.width = `${((currentIndex + 1) / pairs.length) * 100}%`;
@@ -2320,7 +2381,44 @@
       }
     });
 
-    function showEndScreen() {
+    function buildIconSvg(rawInput, mode, viewBox, color, size = 18) {
+		const raw = (rawInput || '').trim();
+		if (!raw) return '';
+
+		let vb = (viewBox || '0 0 24 24').trim();
+		let inner = raw;
+
+		if (raw.toLowerCase().startsWith('<svg')) {
+		  const vbMatch = raw.match(/viewBox\s*=\s*["']([^"']+)["']/i);
+		  if (vbMatch) vb = vbMatch[1];
+		  const innerMatch = raw.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+		  inner = innerMatch ? innerMatch[1] : raw;
+		  inner = inner
+			.replace(/fill\s*=\s*["'](?!none)[^"']*["']/gi, `fill="${mode === 'stroke' ? 'none' : color}"`)
+			.replace(/stroke\s*=\s*["'](?!none)[^"']*["']/gi, `stroke="${color}"`);
+		} else if (!raw.startsWith('<')) {
+		  inner = `<path d="${raw.replace(/"/g, '&quot;')}"/>`;
+		}
+
+		const attrs = mode === 'stroke'
+		  ? `fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`
+		  : `fill="${color}"`;
+
+		return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vb}" ${attrs} aria-hidden="true">${inner}</svg>`;
+	  }
+
+	  function loadSvgIconForCanvas(rawInput, mode, viewBox, color) {
+		return new Promise((resolve) => {
+		  const svg = buildIconSvg(rawInput, mode, viewBox, color, 64);
+		  if (!svg) return resolve(null);
+		  const img = new Image();
+		  img.onload = () => resolve(img);
+		  img.onerror = () => resolve(null);
+		  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+		});
+	  }
+
+	  function showEndScreen() {
       cancelRoundAnim();
       gameView.classList.add('hidden');
       endView.classList.add('is-visible');
@@ -2368,25 +2466,27 @@
       const summaryTargets = [];
 
       sessionResults.forEach((r, idx) => {
-        const row = document.createElement('div');
-        row.className = 'summary-row';
-        row.style.animationDelay = `${idx * 0.04}s`;
-        row.innerHTML = `
-          <div class="sum-item">
-            <div class="sum-swatch ${r.prodAColor === 'Black' ? 'is-black' : 'is-white'}">${r.prodAColor[0]}</div>
-            <div>
-              <div class="sum-name">${escapeHtml(r.productA)}</div>
-              <div class="sum-color-txt">${r.prodAColor} Packaging</div>
-            </div>
+      const svgA = buildIconSvg(r.iconPathA, r.iconModeA, r.iconViewBoxA, r.prodAColor === 'Black' ? '#ffffff' : '#000000', 17);
+      const svgB = buildIconSvg(r.iconPathB, r.iconModeB, r.iconViewBoxB, r.prodBColor === 'Black' ? '#ffffff' : '#000000', 17);
+      const row = document.createElement('div');
+      row.className = 'summary-row';
+      row.style.animationDelay = `${idx * 0.04}s`;
+      row.innerHTML = `
+        <div class="sum-item">
+          <div class="sum-swatch ${r.prodAColor === 'Black' ? 'is-black' : 'is-white'}">${svgA || r.prodAColor[0]}</div>
+          <div>
+            <div class="sum-name">${escapeHtml(r.productA)}</div>
+            <div class="sum-color-txt">${r.prodAColor} Packaging</div>
           </div>
-          <div class="sum-vs">VS</div>
-          <div class="sum-item">
-            <div class="sum-swatch ${r.prodBColor === 'Black' ? 'is-black' : 'is-white'}">${r.prodBColor[0]}</div>
-            <div>
-              <div class="sum-name">${escapeHtml(r.productB)}</div>
-              <div class="sum-color-txt">${r.prodBColor} Packaging</div>
-            </div>
+        </div>
+        <div class="sum-vs">VS</div>
+        <div class="sum-item">
+          <div class="sum-swatch ${r.prodBColor === 'Black' ? 'is-black' : 'is-white'}">${svgB || r.prodBColor[0]}</div>
+          <div>
+            <div class="sum-name">${escapeHtml(r.productB)}</div>
+            <div class="sum-color-txt">${r.prodBColor} Packaging</div>
           </div>
+        </div>
           <div class="sum-pct">
             <div class="sum-pct-num">0%</div>
             <div class="sum-pct-tag ${r.isMajority ? 'is-maj' : ''}">${r.isMajority ? 'Majority' : 'Minority'}</div>
@@ -2504,15 +2604,18 @@
       ctx.fillText(`${majPct}% MAJORITY`, 76, 276);
 
       const barX = 76, barY = 312, barW = W - 152, barH = 22;
+      if (majPct > 0) {
+        ctx.save();
+        drawRoundedRect(ctx, barX, barY, barW, barH, 11);
+        ctx.clip();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(barX, barY, Math.round((majPct / 100) * barW), barH);
+        ctx.restore();
+      }
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2;
       drawRoundedRect(ctx, barX, barY, barW, barH, 11);
       ctx.stroke();
-      if (majPct > 0) {
-        ctx.fillStyle = '#FFFFFF';
-        drawRoundedRect(ctx, barX, barY, Math.max(22, Math.round((majPct / 100) * barW)), barH, 11);
-        ctx.fill();
-      }
 
       ctx.font = '600 19px "Space Grotesk", sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.88)';
@@ -2525,8 +2628,17 @@
       ctx.font = 'bold 25px "Space Grotesk", sans-serif';
       ctx.fillText('My Packaging Choices', 76, 446);
 
-      let y = 478;
-      sessionResults.slice(0, maxRows).forEach((r) => {
+      const visibleRows = sessionResults.slice(0, maxRows);
+    const rowIcons = await Promise.all(
+      visibleRows.map(async (r) => ({
+        imgA: await loadSvgIconForCanvas(r.iconPathA, r.iconModeA, r.iconViewBoxA, r.prodAColor === 'Black' ? '#FFFFFF' : '#000000'),
+        imgB: await loadSvgIconForCanvas(r.iconPathB, r.iconModeB, r.iconViewBoxB, r.prodBColor === 'Black' ? '#FFFFFF' : '#000000')
+      }))
+    );
+
+    let y = 478;
+      visibleRows.forEach((r, idx) => {
+        const icons = rowIcons[idx];
         ctx.strokeStyle = '#000000';
         ctx.lineWidth = 2.5;
         ctx.fillStyle = '#FFFFFF';
@@ -2538,6 +2650,9 @@
         drawRoundedRect(ctx, 96, y + 21, 36, 36, 8);
         ctx.fill();
         ctx.stroke();
+        if (icons.imgA) {
+          ctx.drawImage(icons.imgA, 96 + 7, y + 21 + 7, 22, 22);
+        }
 
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 23px "Space Grotesk", sans-serif';
@@ -2554,6 +2669,9 @@
         ctx.fill();
         ctx.strokeStyle = '#000000';
         ctx.stroke();
+        if (icons.imgB) {
+          ctx.drawImage(icons.imgB, 482 + 7, y + 21 + 7, 22, 22);
+        }
 
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 23px "Space Grotesk", sans-serif';
@@ -2593,9 +2711,8 @@
       ctx.font = 'bold 23px "Space Grotesk", sans-serif';
       ctx.fillText('If these 2 products had packaging, what color would it be?', 76, footY + 42);
       ctx.font = '500 19px "Space Grotesk", sans-serif';
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      const cleanUrl = window.location.origin + window.location.pathname;
-      ctx.fillText(`Try it yourself: ${cleanUrl}`, 76, footY + 74);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillText('Try it yourself: https://playchromazero.github.io', 76, footY + 74);
 
       generatedDataUrl = canvas.toDataURL('image/png');
       generatedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
@@ -2607,22 +2724,22 @@
 
     document.getElementById('native-share-btn').addEventListener('click', async () => {
       playClickSound();
-      const shareUrl = window.location.href;
+      const shareUrl = 'https://playchromazero.github.io';
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
       const majPct = total ? Math.round((majCount / total) * 100) : 0;
-      const text = `I scored ${majPct}% in the majority on ChromaZero! If these 2 products had packaging, black or white? Try it: ${shareUrl}`;
+      const text = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority. ${shareUrl}`;
 
       if (navigator.share && generatedBlob) {
         const file = new File([generatedBlob], 'chromazero-results.png', { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({ files: [file], title: 'My ChromaZero Results', text });
+            await navigator.share({ files: [file], title: 'ChromaZero', text });
             return;
           } catch (_) {}
         }
         try {
-          await navigator.share({ title: 'My ChromaZero Results', text, url: shareUrl });
+          await navigator.share({ title: 'ChromaZero', text: `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.`, url: shareUrl });
           return;
         } catch (_) {}
       }
@@ -2632,15 +2749,11 @@
 
     document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
       playClickSound();
-      const shareUrl = window.location.href;
+      const shareUrl = 'https://playchromazero.github.io';
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
       const majPct = total ? Math.round((majCount / total) * 100) : 0;
-      const picks = sessionResults.slice(0, 4).map(r =>
-        `- ${r.productA} (${r.prodAColor}) vs ${r.productB} (${r.prodBColor}): ${r.agreePct}%`
-      ).join('\n');
-
-      const msg = `*ChromaZero Results*\nI aligned ${majPct}% with the global majority!\n\n${picks}\n\nIf these 2 products had packaging, what color would it be? Try it here:\n${shareUrl}`;
+      const msg = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.\n${shareUrl}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 
