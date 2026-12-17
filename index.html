@@ -381,24 +381,31 @@
     .color-badge {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
       font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      padding: 5px 12px;
+      padding: 5px 14px;
       border: 1.5px solid currentColor;
       border-radius: 999px;
-      transition: border-color 0.36s var(--ease);
+      transition: background-color 0.36s var(--ease), color 0.36s var(--ease), border-color 0.36s var(--ease);
+    }
+
+    .is-black .color-badge {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+
+    .is-white .color-badge {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
     }
 
     .color-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1.5px solid currentColor;
-      background: transparent;
-      transition: background-color 0.36s var(--ease);
+      display: none;
     }
 
     .is-black .color-dot {
@@ -419,16 +426,18 @@
       position: relative;
       min-height: 185px;
       border-radius: var(--radius-md);
-      border: 1.5px dashed rgba(0, 0, 0, 0.18);
-      background: rgba(0, 0, 0, 0.03);
-      transition: border-color 0.36s var(--ease), background-color 0.36s var(--ease);
+      border: 1.5px solid var(--black);
+      background: var(--black);
+      color: var(--white);
+      transition: border-color 0.36s var(--ease), background-color 0.36s var(--ease), color 0.36s var(--ease);
       padding: 16px;
       overflow: hidden;
     }
 
     .is-black .card-stage {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--white);
+      background: var(--white);
+      color: var(--black);
     }
 
     .product-img {
@@ -1279,7 +1288,6 @@
                 <path d="M17 17H4L8 21"/>
               </svg>
             </button>
-            <span class="vs-label">Invert</span>
           </div>
 
           <!-- Product B (display only, controlled via Invert) -->
