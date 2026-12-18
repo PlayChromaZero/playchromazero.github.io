@@ -37,6 +37,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    document.documentElement.classList.add('is-fonts-loading');
+    (function () {
+      var done = false;
+      function reveal() {
+        if (done) return;
+        done = true;
+        document.documentElement.classList.remove('is-fonts-loading');
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          requestAnimationFrame(reveal);
+        });
+      } else {
+        window.addEventListener('DOMContentLoaded', reveal);
+      }
+      setTimeout(reveal, 1000);
+    })();
+  </script>
 
   <style>
     :root {
@@ -90,12 +109,17 @@
     }
 
     html, body {
+      width: 100%;
       min-height: 100%;
       background-color: var(--matte-bg);
       color: var(--black);
       font-family: var(--font-main);
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
+    }
+
+    html.is-fonts-loading body {
+      opacity: 0;
     }
 
     button {
@@ -378,6 +402,7 @@
     .app-shell {
       position: relative;
       z-index: 1;
+      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
@@ -617,7 +642,7 @@
       margin: 14px 0;
       position: relative;
       z-index: 2;
-      min-height: 172px;
+      height: 200px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--black);
       background: var(--black);
@@ -1328,6 +1353,20 @@
       animation: spin 1.1s linear infinite;
     }
 
+    html.is-modal-open {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body.is-modal-open {
+      position: fixed;
+      left: 0;
+      right: 0;
+      width: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1338,6 +1377,7 @@
       padding: 20px;
       z-index: 100;
       backdrop-filter: blur(5px);
+      overscroll-behavior: contain;
     }
 
     .modal-backdrop.is-open {
@@ -1356,6 +1396,7 @@
       max-height: 88vh;
       max-height: 88dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 26px;
     }
 
@@ -1463,7 +1504,7 @@
       }
 
       .card-stage {
-        min-height: 132px;
+        height: 152px;
         margin: 12px 0;
         padding: 12px;
       }
@@ -1593,7 +1634,7 @@
       }
 
       .card-stage {
-        min-height: 118px;
+        height: 132px;
         margin: 10px 0;
         padding: 10px;
       }
@@ -2974,7 +3015,7 @@
 
       if (e.key === 'Escape' && anyModalOpen) {
         playClickSound();
-        anyModalOpen.classList.remove('is-open');
+        closeModal(anyModalOpen);
         return;
       }
 
@@ -3350,7 +3391,7 @@
       generatedDataUrl = canvas.toDataURL('image/png');
       generatedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       document.getElementById('share-preview-img').src = generatedDataUrl;
-      document.getElementById('share-modal').classList.add('is-open');
+      openModal(document.getElementById('share-modal'));
     }
 
     document.getElementById('share-image-btn').addEventListener('click', generateShareCard);
@@ -3431,23 +3472,47 @@
       initGame();
     });
 
+    let lockedScrollY = 0;
+
+    function openModal(modal) {
+      if (!modal || modal.classList.contains('is-open')) return;
+      if (!document.querySelector('.modal-backdrop.is-open')) {
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.documentElement.classList.add('is-modal-open');
+        document.body.classList.add('is-modal-open');
+        document.body.style.top = `-${lockedScrollY}px`;
+      }
+      modal.classList.add('is-open');
+    }
+
+    function closeModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      if (!document.querySelector('.modal-backdrop.is-open')) {
+        document.documentElement.classList.remove('is-modal-open');
+        document.body.classList.remove('is-modal-open');
+        document.body.style.top = '';
+        window.scrollTo(0, lockedScrollY);
+      }
+    }
+
     document.getElementById('info-btn').addEventListener('click', () => {
       playClickSound();
-      document.getElementById('info-modal').classList.add('is-open');
+      openModal(document.getElementById('info-modal'));
     });
     document.getElementById('close-info-modal').addEventListener('click', () => {
       playClickSound();
-      document.getElementById('info-modal').classList.remove('is-open');
+      closeModal(document.getElementById('info-modal'));
     });
     document.getElementById('close-share-modal').addEventListener('click', () => {
       playClickSound();
-      document.getElementById('share-modal').classList.remove('is-open');
+      closeModal(document.getElementById('share-modal'));
     });
     document.querySelectorAll('.modal-backdrop').forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           playClickSound();
-          modal.classList.remove('is-open');
+          closeModal(modal);
         }
       });
     });
