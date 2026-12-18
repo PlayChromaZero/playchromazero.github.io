@@ -42,8 +42,8 @@
     :root {
       --black: #000000;
       --white: #ffffff;
-      --matte-bg: #ededed;
-      --bar-bg: rgba(242, 242, 242, 0.80);
+      --matte-bg: #ececec;
+      --bar-bg: rgba(242, 242, 242, 0.78);
       --bar-border: rgba(0, 0, 0, 0.12);
       --bar-height: 60px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -120,124 +120,144 @@
       pointer-events: none;
       overflow: hidden;
       background: var(--matte-bg);
-      isolation: isolate;
     }
 
     .matte-liquid-stage {
       position: absolute;
-      inset: -25%;
+      inset: -15%;
       pointer-events: none;
-      filter: blur(clamp(34px, 4.5vmax, 66px));
-      transform: translateZ(0);
-      will-change: transform;
+      filter: blur(46px);
+      -webkit-filter: blur(46px);
+      transform: translate3d(0, 0, 0);
     }
 
     .matte-liquid-blob {
       position: absolute;
-      opacity: 1;
+      border-radius: 50%;
       pointer-events: none;
-      will-change: transform, border-radius;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
     }
 
     .matte-liquid-blob-1 {
-      top: -6%;
+      top: -8%;
       left: -8%;
-      width: max(56vw, 50vmax);
-      height: max(48vw, 44vmax);
-      background: radial-gradient(ellipse at 42% 45%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.20) 38%, rgba(0, 0, 0, 0.06) 68%, transparent 84%);
-      animation: liquid-flow-1 20s infinite ease-in-out;
+      width: 56vw;
+      height: 46vw;
+      min-width: 300px;
+      min-height: 260px;
+      background: radial-gradient(ellipse at 40% 45%, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.16) 42%, transparent 74%);
+      animation: liquid-flow-1 22s infinite ease-in-out;
     }
 
     .matte-liquid-blob-2 {
-      bottom: -8%;
-      right: -6%;
-      width: max(60vw, 54vmax);
-      height: max(52vw, 46vmax);
-      background: radial-gradient(ellipse at 56% 54%, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.22) 38%, rgba(0, 0, 0, 0.07) 68%, transparent 84%);
-      animation: liquid-flow-2 24s infinite ease-in-out;
+      bottom: -10%;
+      right: -8%;
+      width: 60vw;
+      height: 50vw;
+      min-width: 320px;
+      min-height: 280px;
+      background: radial-gradient(ellipse at 58% 55%, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0.18) 42%, transparent 74%);
+      animation: liquid-flow-2 26s infinite ease-in-out;
     }
 
     .matte-liquid-blob-3 {
-      top: 26%;
-      left: 22%;
-      width: max(48vw, 42vmax);
-      height: max(44vw, 38vmax);
-      background: radial-gradient(circle at 48% 50%, rgba(0, 0, 0, 0.26) 0%, rgba(0, 0, 0, 0.13) 44%, transparent 78%);
-      animation: liquid-flow-3 17s infinite ease-in-out;
+      top: -4%;
+      right: -4%;
+      width: 54vw;
+      height: 50vw;
+      min-width: 280px;
+      min-height: 280px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.55) 45%, transparent 76%);
+      animation: liquid-flow-3 20s infinite ease-in-out;
     }
 
     .matte-liquid-blob-4 {
-      top: -4%;
-      right: 4%;
-      width: max(52vw, 46vmax);
-      height: max(52vw, 46vmax);
-      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.68) 42%, transparent 76%);
-      animation: liquid-flow-2 19s infinite ease-in-out reverse;
-    }
-
-    .matte-liquid-blob-5 {
-      bottom: 8%;
+      bottom: 6%;
       left: 6%;
-      width: max(46vw, 40vmax);
-      height: max(46vw, 40vmax);
-      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.48) 46%, transparent 78%);
-      animation: liquid-flow-1 26s infinite ease-in-out reverse;
+      width: 48vw;
+      height: 44vw;
+      min-width: 260px;
+      min-height: 240px;
+      background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.45) 46%, transparent 76%);
+      animation: liquid-flow-1 28s infinite ease-in-out reverse;
     }
 
     .matte-frost-veil {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.12) 0%, rgba(235, 235, 235, 0.22) 62%, rgba(196, 196, 196, 0.38) 100%);
-    }
-
-    .noise-overlay {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      mix-blend-mode: color-burn;
-      opacity: 0.62;
-      transform: translateZ(0);
-      z-index: 1;
-    }
-
-    .noise-highlights {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      mix-blend-mode: color-dodge;
-      opacity: 0.26;
-      transform: translateZ(0);
-      z-index: 2;
+      background: radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.14) 0%, rgba(236, 236, 236, 0.18) 58%, rgba(196, 196, 196, 0.34) 100%);
     }
 
     @keyframes liquid-flow-1 {
-      0% { transform: translate(0%, 0%) scale(1) rotate(0deg); border-radius: 43% 57% 65% 35% / 46% 54% 46% 54%; }
-      33% { transform: translate(24%, -18%) scale(1.16) rotate(120deg); border-radius: 62% 38% 28% 72% / 64% 30% 70% 36%; }
-      66% { transform: translate(-14%, 22%) scale(0.90) rotate(240deg); border-radius: 28% 72% 70% 30% / 30% 62% 38% 70%; }
-      100% { transform: translate(0%, 0%) scale(1) rotate(360deg); border-radius: 43% 57% 65% 35% / 46% 54% 46% 54%; }
+      0% { transform: translate3d(0%, 0%, 0) scale(1) rotate(0deg); }
+      33% { transform: translate3d(18%, -14%, 0) scale(1.12) rotate(120deg); }
+      66% { transform: translate3d(-12%, 16%, 0) scale(0.92) rotate(240deg); }
+      100% { transform: translate3d(0%, 0%, 0) scale(1) rotate(360deg); }
     }
 
     @keyframes liquid-flow-2 {
-      0% { transform: translate(0%, 0%) scale(0.94) rotate(0deg); border-radius: 54% 46% 35% 65% / 40% 65% 35% 60%; }
-      33% { transform: translate(-24%, 20%) scale(1.14) rotate(-120deg); border-radius: 38% 62% 72% 28% / 52% 36% 64% 48%; }
-      66% { transform: translate(20%, -12%) scale(1.02) rotate(-240deg); border-radius: 72% 28% 42% 58% / 28% 72% 30% 70%; }
-      100% { transform: translate(0%, 0%) scale(0.94) rotate(-360deg); border-radius: 54% 46% 35% 65% / 40% 65% 35% 60%; }
+      0% { transform: translate3d(0%, 0%, 0) scale(0.95) rotate(0deg); }
+      33% { transform: translate3d(-18%, 14%, 0) scale(1.1) rotate(-120deg); }
+      66% { transform: translate3d(14%, -10%, 0) scale(1) rotate(-240deg); }
+      100% { transform: translate3d(0%, 0%, 0) scale(0.95) rotate(-360deg); }
     }
 
     @keyframes liquid-flow-3 {
-      0% { transform: translate(-10%, -6%) scale(1.06) rotate(0deg); border-radius: 30% 70% 40% 60% / 60% 30% 70% 40%; }
-      33% { transform: translate(22%, 22%) scale(0.90) rotate(90deg); border-radius: 62% 38% 72% 28% / 38% 72% 28% 62%; }
-      66% { transform: translate(-22%, -14%) scale(1.12) rotate(180deg); border-radius: 40% 60% 28% 72% / 72% 38% 62% 28%; }
-      100% { transform: translate(-10%, -6%) scale(1.06) rotate(360deg); border-radius: 30% 70% 40% 60% / 60% 30% 70% 40%; }
+      0% { transform: translate3d(-8%, -4%, 0) scale(1.04) rotate(0deg); }
+      33% { transform: translate3d(16%, 16%, 0) scale(0.92) rotate(120deg); }
+      66% { transform: translate3d(-16%, 8%, 0) scale(1.08) rotate(240deg); }
+      100% { transform: translate3d(-8%, -4%, 0) scale(1.04) rotate(360deg); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .matte-liquid-blob { animation: none !important; }
+    }
+
+    @media (max-width: 768px), (orientation: portrait) {
+      .matte-liquid-stage {
+        inset: -12%;
+        filter: blur(28px);
+        -webkit-filter: blur(28px);
+      }
+
+      .matte-liquid-blob-1 {
+        top: -4%;
+        left: -12%;
+        width: 78vw;
+        height: 42vh;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .matte-liquid-blob-2 {
+        bottom: -4%;
+        right: -12%;
+        width: 82vw;
+        height: 44vh;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .matte-liquid-blob-3 {
+        top: 6%;
+        right: -10%;
+        width: 74vw;
+        height: 38vh;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .matte-liquid-blob-4 {
+        bottom: 12%;
+        left: -8%;
+        width: 70vw;
+        height: 36vh;
+        min-width: 0;
+        min-height: 0;
+      }
     }
 
     .header {
@@ -248,8 +268,8 @@
       z-index: 40;
       height: var(--bar-height);
       background: var(--bar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1.5px solid var(--bar-border);
     }
 
@@ -320,8 +340,8 @@
       height: calc(var(--bar-height) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
       background: var(--bar-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1.5px solid var(--bar-border);
     }
 
@@ -499,9 +519,9 @@
       min-height: 332px;
       box-shadow: 6px 6px 0 var(--black);
       transition:
-        background-color 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+        background-color 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none;
       overflow: hidden;
       isolation: isolate;
@@ -522,25 +542,23 @@
 
     .card-liquid-ripple {
       position: absolute;
-      width: 140%;
-      height: 140%;
+      width: 150%;
+      height: 150%;
       left: 50%;
       top: 50%;
-      transform: translate(-50%, -50%) scale(0);
+      transform: translate3d(-50%, -50%, 0) scale(0);
       opacity: 0;
       pointer-events: none;
       z-index: 1;
-      filter: blur(26px);
-      will-change: transform, opacity, border-radius;
+      will-change: transform, opacity;
     }
 
     .card-ai-veil {
       position: absolute;
-      inset: -45%;
+      inset: -20%;
       opacity: 0;
       pointer-events: none;
       z-index: 3;
-      filter: blur(16px);
       will-change: transform, opacity;
     }
 
@@ -628,11 +646,24 @@
 
     .stage-ai-glow {
       position: absolute;
-      inset: -30%;
+      inset: 0;
       opacity: 0;
       pointer-events: none;
-      filter: blur(20px);
+      z-index: 1;
+      will-change: opacity, transform;
+    }
+
+    .stage-img-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
       will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
     }
 
     .product-img {
@@ -641,7 +672,6 @@
       object-fit: contain;
       pointer-events: none;
       transition: opacity 0.18s var(--ease);
-      will-change: transform, filter, opacity;
     }
 
     .img-placeholder {
@@ -1489,10 +1519,6 @@
         --bar-height: 52px;
       }
 
-      .matte-liquid-stage {
-        filter: blur(clamp(26px, 6vw, 44px));
-      }
-
       .header-inner {
         padding: 0 16px;
         display: flex;
@@ -1632,33 +1658,8 @@
       <div class="matte-liquid-blob matte-liquid-blob-2"></div>
       <div class="matte-liquid-blob matte-liquid-blob-3"></div>
       <div class="matte-liquid-blob matte-liquid-blob-4"></div>
-      <div class="matte-liquid-blob matte-liquid-blob-5"></div>
     </div>
     <div class="matte-frost-veil"></div>
-    <svg class="noise-overlay" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <filter id="matte-burn-noise" x="0" y="0" width="100%" height="100%">
-        <feTurbulence id="burn-turbulence" type="fractalNoise" baseFrequency="0.6800" numOctaves="3" seed="2" stitchTiles="stitch" />
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer>
-          <feFuncR type="linear" slope="0.44" intercept="0.59" />
-          <feFuncG type="linear" slope="0.44" intercept="0.59" />
-          <feFuncB type="linear" slope="0.44" intercept="0.59" />
-        </feComponentTransfer>
-      </filter>
-      <rect width="100%" height="100%" filter="url(#matte-burn-noise)" />
-    </svg>
-    <svg class="noise-highlights" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <filter id="matte-dodge-noise" x="0" y="0" width="100%" height="100%">
-        <feTurbulence id="dodge-turbulence" type="fractalNoise" baseFrequency="0.7800" numOctaves="3" seed="9" stitchTiles="stitch" />
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer>
-          <feFuncR type="linear" slope="0.48" intercept="-0.08" />
-          <feFuncG type="linear" slope="0.48" intercept="-0.08" />
-          <feFuncB type="linear" slope="0.48" intercept="-0.08" />
-        </feComponentTransfer>
-      </filter>
-      <rect width="100%" height="100%" filter="url(#matte-dodge-noise)" />
-    </svg>
   </div>
 
   <header class="header">
@@ -1752,14 +1753,16 @@
 
             <div id="stage-a" class="card-stage">
               <div id="stage-glow-a" class="stage-ai-glow" aria-hidden="true"></div>
-              <img id="img-a" class="product-img hidden" alt="" />
-              <div id="placeholder-a" class="img-placeholder">
-                <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-                  <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
-                  <path d="M3 7L12 12L21 7"/>
-                  <line x1="12" y1="12" x2="12" y2="22"/>
-                </svg>
-                <span>No Image</span>
+              <div id="img-wrap-a" class="stage-img-wrap">
+                <img id="img-a" class="product-img hidden" alt="" />
+                <div id="placeholder-a" class="img-placeholder">
+                  <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                    <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
+                    <path d="M3 7L12 12L21 7"/>
+                    <line x1="12" y1="12" x2="12" y2="22"/>
+                  </svg>
+                  <span>No Image</span>
+                </div>
               </div>
             </div>
 
@@ -1792,14 +1795,16 @@
 
             <div id="stage-b" class="card-stage">
               <div id="stage-glow-b" class="stage-ai-glow" aria-hidden="true"></div>
-              <img id="img-b" class="product-img hidden" alt="" />
-              <div id="placeholder-b" class="img-placeholder">
-                <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-                  <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
-                  <path d="M3 7L12 12L21 7"/>
-                  <line x1="12" y1="12" x2="12" y2="22"/>
-                </svg>
-                <span>No Image</span>
+              <div id="img-wrap-b" class="stage-img-wrap">
+                <img id="img-b" class="product-img hidden" alt="" />
+                <div id="placeholder-b" class="img-placeholder">
+                  <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                    <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
+                    <path d="M3 7L12 12L21 7"/>
+                    <line x1="12" y1="12" x2="12" y2="22"/>
+                  </svg>
+                  <span>No Image</span>
+                </div>
               </div>
             </div>
 
@@ -2057,39 +2062,6 @@
     import {
       getFirestore, collection, getDocs, doc, updateDoc, addDoc, increment, serverTimestamp, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    (() => {
-      const initialDpr = window.devicePixelRatio || 1;
-      const burnTurb = document.getElementById('burn-turbulence');
-      const dodgeTurb = document.getElementById('dodge-turbulence');
-
-      const updateGrain = () => {
-        const currentDpr = window.devicePixelRatio || 1;
-        const pinchScale = window.visualViewport ? window.visualViewport.scale : 1;
-        const factor = Math.max(0.1, (currentDpr / initialDpr) * pinchScale);
-        if (burnTurb) burnTurb.setAttribute('baseFrequency', (0.68 * factor).toFixed(4));
-        if (dodgeTurb) dodgeTurb.setAttribute('baseFrequency', (0.78 * factor).toFixed(4));
-      };
-
-      window.addEventListener('resize', updateGrain, { passive: true });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', updateGrain, { passive: true });
-      }
-
-      let mq = null;
-      const bindDprWatcher = () => {
-        if (mq && mq.removeEventListener) mq.removeEventListener('change', onDprChange);
-        try {
-          mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-          if (mq.addEventListener) mq.addEventListener('change', onDprChange);
-        } catch (_) {}
-      };
-      const onDprChange = () => {
-        updateGrain();
-        bindDprWatcher();
-      };
-      bindDprWatcher();
-    })();
 
     const updateFallbackFavicon = () => {
       const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2448,6 +2420,8 @@
     const stageB = document.getElementById('stage-b');
     const stageGlowA = document.getElementById('stage-glow-a');
     const stageGlowB = document.getElementById('stage-glow-b');
+    const imgWrapA = document.getElementById('img-wrap-a');
+    const imgWrapB = document.getElementById('img-wrap-b');
     const nameA = document.getElementById('name-a');
     const nameB = document.getElementById('name-b');
     const packTagA = document.getElementById('pack-tag-a');
@@ -2478,11 +2452,6 @@
       return min + Math.random() * (max - min);
     }
 
-    function randomOrganicRadius() {
-      const r = () => Math.round(randRange(28, 74));
-      return `${r()}% ${r()}% ${r()}% ${r()}% / ${r()}% ${r()}% ${r()}% ${r()}%`;
-    }
-
     function cancelCardAnims(el) {
       const list = activeCardAnimations.get(el);
       if (list) {
@@ -2493,7 +2462,7 @@
       activeCardAnimations.set(el, []);
     }
 
-    function playFluidInvertAnimation(cardEl, rippleEl, veilEl, stageGlowEl, imgEl, targetIsBlack, baseDelay) {
+    function playFluidInvertAnimation(cardEl, rippleEl, veilEl, stageGlowEl, imgWrapEl, targetIsBlack, baseDelay) {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
       }
@@ -2502,38 +2471,33 @@
       const bucket = [];
       activeCardAnimations.set(cardEl, bucket);
 
-      const ox = randRange(12, 88).toFixed(1);
-      const oy = randRange(14, 86).toFixed(1);
-      const angle = Math.round(randRange(15, 165)) + (Math.random() < 0.5 ? 0 : 180);
-      const startRot = Math.round(randRange(-35, 35));
-      const endRot = startRot + Math.round(randRange(65, 145)) * (Math.random() < 0.5 ? 1 : -1);
-      const cardTilt = randRange(-1.1, 1.1).toFixed(2);
-      const driftX = randRange(-3, 3).toFixed(1);
-      const driftY = randRange(-3, 3).toFixed(1);
-      const dur = Math.round(randRange(520, 660));
-      const delay = baseDelay + Math.round(randRange(0, 35));
-      const radStart = randomOrganicRadius();
-      const radMid = randomOrganicRadius();
-      const radEnd = randomOrganicRadius();
+      const ox = randRange(18, 82).toFixed(1);
+      const oy = randRange(20, 80).toFixed(1);
+      const angle = Math.round(randRange(20, 160)) + (Math.random() < 0.5 ? 0 : 180);
+      const dur = Math.round(randRange(380, 460));
+      const delay = baseDelay + Math.round(randRange(0, 25));
+      const cardTilt = (randRange(-0.7, 0.7) * (Math.random() < 0.5 ? 1 : -1)).toFixed(2);
+      const floatY = randRange(1.8, 3.2).toFixed(1);
 
-      const waveColor = targetIsBlack ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.16)';
-      const waveCore = targetIsBlack ? 'rgba(255, 255, 255, 0.34)' : 'rgba(0, 0, 0, 0.24)';
+      const rippleTint = targetIsBlack ? 'rgba(255, 255, 255, 0.32)' : 'rgba(0, 0, 0, 0.22)';
+      const rippleCore = targetIsBlack ? 'rgba(255, 255, 255, 0.50)' : 'rgba(0, 0, 0, 0.32)';
       rippleEl.style.left = `${ox}%`;
       rippleEl.style.top = `${oy}%`;
-      rippleEl.style.background = `radial-gradient(circle at ${ox}% ${oy}%, ${waveCore} 0%, ${waveColor} 45%, transparent 74%)`;
+      rippleEl.style.borderRadius = '50%';
+      rippleEl.style.background = `radial-gradient(circle at center, ${rippleCore} 0%, ${rippleTint} 40%, transparent 72%)`;
 
-      const sweepTint = targetIsBlack ? 'rgba(255, 255, 255, 0.26)' : 'rgba(0, 0, 0, 0.14)';
-      const sweepEdge = targetIsBlack ? 'rgba(210, 210, 210, 0.14)' : 'rgba(60, 60, 60, 0.08)';
-      veilEl.style.background = `linear-gradient(${angle}deg, transparent 20%, ${sweepEdge} 40%, ${sweepTint} 50%, ${sweepEdge} 60%, transparent 80%)`;
+      const beamBright = targetIsBlack ? 'rgba(255, 255, 255, 0.34)' : 'rgba(0, 0, 0, 0.18)';
+      const beamEdge = targetIsBlack ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.05)';
+      veilEl.style.background = `linear-gradient(${angle}deg, transparent 25%, ${beamEdge} 42%, ${beamBright} 50%, ${beamEdge} 58%, transparent 75%)`;
 
-      const stageTint = targetIsBlack ? 'rgba(0, 0, 0, 0.16)' : 'rgba(255, 255, 255, 0.28)';
-      stageGlowEl.style.background = `radial-gradient(circle at ${ox}% ${oy}%, ${stageTint} 0%, transparent 72%)`;
+      const glowColor = targetIsBlack ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.22)';
+      stageGlowEl.style.background = `radial-gradient(circle at ${ox}% ${oy}%, ${glowColor} 0%, transparent 68%)`;
 
       const cardAnim = cardEl.animate(
         [
           { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)' },
-          { transform: `translate3d(${driftX}px, ${driftY}px, 0) scale(0.985) rotate(${cardTilt}deg)`, offset: 0.32 },
-          { transform: `translate3d(${(-driftX * 0.35).toFixed(1)}px, ${(-driftY * 0.35).toFixed(1)}px, 0) scale(1.007) rotate(${(-cardTilt * 0.35).toFixed(2)}deg)`, offset: 0.72 },
+          { transform: `translate3d(0, ${floatY}px, 0) scale(0.99) rotate(${cardTilt}deg)`, offset: 0.38 },
+          { transform: `translate3d(0, ${(-floatY * 0.3).toFixed(1)}px, 0) scale(1.004) rotate(${(-cardTilt * 0.3).toFixed(2)}deg)`, offset: 0.74 },
           { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)' }
         ],
         {
@@ -2546,38 +2510,24 @@
 
       const rippleAnim = rippleEl.animate(
         [
-          { transform: `translate(-50%, -50%) scale(0.14) rotate(${startRot}deg)`, borderRadius: radStart, opacity: 0 },
-          { transform: `translate(-50%, -50%) scale(1.18) rotate(${Math.round((startRot + endRot) / 2)}deg)`, borderRadius: radMid, opacity: 0.95, offset: 0.36 },
-          { transform: `translate(-50%, -50%) scale(2.45) rotate(${endRot}deg)`, borderRadius: radEnd, opacity: 0 }
+          { transform: 'translate3d(-50%, -50%, 0) scale(0.1)', opacity: 0.8 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(1.2)', opacity: 0.55, offset: 0.45 },
+          { transform: 'translate3d(-50%, -50%, 0) scale(2.2)', opacity: 0 }
         ],
         {
-          duration: dur + 90,
+          duration: dur + 30,
           delay,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
         }
       );
       bucket.push(rippleAnim);
 
-      const dir = Math.random() < 0.5 ? 1 : -1;
+      const sweepDir = Math.random() < 0.5 ? 1 : -1;
       const veilAnim = veilEl.animate(
         [
-          { transform: `translate3d(${-42 * dir}%, ${-24 * dir}%, 0) scale(1.04)`, opacity: 0 },
-          { transform: 'translate3d(0%, 0%, 0) scale(1)', opacity: 0.9, offset: 0.45 },
-          { transform: `translate3d(${42 * dir}%, ${24 * dir}%, 0) scale(1.04)`, opacity: 0 }
-        ],
-        {
-          duration: dur + 60,
-          delay,
-          easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)'
-        }
-      );
-      bucket.push(veilAnim);
-
-      const stageGlowAnim = stageGlowEl.animate(
-        [
-          { transform: 'scale(0.6)', opacity: 0 },
-          { transform: 'scale(1.18)', opacity: 0.85, offset: 0.38 },
-          { transform: 'scale(1.55)', opacity: 0 }
+          { transform: `translate3d(${-34 * sweepDir}%, ${-18 * sweepDir}%, 0)`, opacity: 0 },
+          { transform: 'translate3d(0%, 0%, 0)', opacity: 0.95, offset: 0.44 },
+          { transform: `translate3d(${34 * sweepDir}%, ${18 * sweepDir}%, 0)`, opacity: 0 }
         ],
         {
           duration: dur,
@@ -2585,23 +2535,37 @@
           easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
         }
       );
-      bucket.push(stageGlowAnim);
+      bucket.push(veilAnim);
 
-      if (imgEl && !imgEl.classList.contains('hidden')) {
-        const imgTilt = randRange(-1.4, 1.4).toFixed(2);
-        const imgAnim = imgEl.animate(
+      const glowAnim = stageGlowEl.animate(
+        [
+          { opacity: 0, transform: 'scale(0.85)' },
+          { opacity: 0.9, transform: 'scale(1.05)', offset: 0.4 },
+          { opacity: 0, transform: 'scale(1.18)' }
+        ],
+        {
+          duration: dur,
+          delay,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        }
+      );
+      bucket.push(glowAnim);
+
+      if (imgWrapEl) {
+        const imgPop = imgWrapEl.animate(
           [
-            { filter: 'blur(9px) contrast(1.12)', transform: `scale(1.055) rotate(${imgTilt}deg)`, opacity: 0.55 },
-            { filter: 'blur(2px) contrast(1.03)', transform: `scale(0.992) rotate(${(-imgTilt * 0.25).toFixed(2)}deg)`, opacity: 0.94, offset: 0.58 },
-            { filter: 'blur(0px) contrast(1)', transform: 'scale(1) rotate(0deg)', opacity: 1 }
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+            { transform: 'translate3d(0, -2px, 0) scale(0.965)', opacity: 0.84, offset: 0.36 },
+            { transform: 'translate3d(0, 0.5px, 0) scale(1.018)', opacity: 0.98, offset: 0.72 },
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
           ],
           {
-            duration: dur - 30,
+            duration: dur - 20,
             delay,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
           }
         );
-        bucket.push(imgAnim);
+        bucket.push(imgPop);
       }
     }
 
@@ -2854,8 +2818,8 @@
 
       if (animateFluid) {
         const firstA = Math.random() < 0.5;
-        playFluidInvertAnimation(cardA, rippleA, veilA, stageGlowA, imgA, aIsBlack, firstA ? 0 : 40);
-        playFluidInvertAnimation(cardB, rippleB, veilB, stageGlowB, imgB, !aIsBlack, firstA ? 40 : 0);
+        playFluidInvertAnimation(cardA, rippleA, veilA, stageGlowA, imgWrapA, aIsBlack, firstA ? 0 : 35);
+        playFluidInvertAnimation(cardB, rippleB, veilB, stageGlowB, imgWrapB, !aIsBlack, firstA ? 35 : 0);
       }
 
       confirmBtn.disabled = hasConfirmed;
