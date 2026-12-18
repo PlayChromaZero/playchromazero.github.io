@@ -46,6 +46,9 @@
       --black: #000000;
       --white: #ffffff;
       --matte-bg: #f4f4f4;
+      --bar-bg: rgba(244, 244, 244, 0.86);
+      --bar-border: rgba(0, 0, 0, 0.1);
+      --bar-height: 60px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --font-main: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --radius-sm: 8px;
@@ -59,7 +62,6 @@
       padding: 0;
     }
 
-    /* Remove all tabbing / focus outline visuals */
     *:focus,
     *:focus-visible {
       outline: none !important;
@@ -69,7 +71,6 @@
       border: 0;
     }
 
-    /* Hide scrollbars visually while keeping scrolling active */
     html, body, .modal-card {
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -171,14 +172,12 @@
       animation: liquidDrift3 18s ease-in-out infinite alternate;
     }
 
-    /* Soft matte diffuser */
     .bg-matte-veil {
       position: absolute;
       inset: 0;
       background: rgba(248, 248, 248, 0.24);
     }
 
-    /* Visible Light Film Grain */
     .bg-grain {
       position: absolute;
       inset: 0;
@@ -204,35 +203,34 @@
       100% { transform: translate(11%, 9%) scale(1.14); border-radius: 36% 64% 56% 44% / 58% 42% 58% 42%; }
     }
 
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 24px;
+    @media (prefers-reduced-motion: reduce) {
+      .liquid-blob { animation: none !important; }
     }
 
-    /* Centered Header: chromazero | [Logo] | global packaging verdict */
+    /* Fixed Header & Footer (Locked Identical Bar Heights) */
     .header {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
       z-index: 40;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-bottom: 12px;
+      height: var(--bar-height);
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--bar-border);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 16px;
-      padding: 18px max(24px, calc(50vw - 546px)) 14px;
-      background: rgba(244, 244, 244, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1.5px solid rgba(0, 0, 0, 0.08);
     }
 
     .header-left {
@@ -256,27 +254,86 @@
     }
 
     .brand-name {
-      font-size: clamp(1rem, 1.8vw, 1.32rem);
+      font-size: clamp(1.02rem, 1.8vw, 1.28rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       text-transform: lowercase;
       color: var(--black);
       text-decoration: none;
+      line-height: 1;
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       display: block;
       flex-shrink: 0;
     }
 
     .brand-verdict {
-      font-size: clamp(0.82rem, 1.3vw, 0.98rem);
+      font-size: clamp(0.82rem, 1.3vw, 0.96rem);
       font-weight: 600;
       letter-spacing: -0.01em;
       text-transform: lowercase;
       color: var(--black);
+      line-height: 1;
+    }
+
+    .site-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: calc(var(--bar-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--bar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--bar-border);
+    }
+
+    .footer-inner {
+      max-width: 1140px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.65);
+    }
+
+    .site-footer a {
+      color: var(--black);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+      transition: opacity 0.2s var(--ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .site-footer a:hover {
+        opacity: 0.7;
+      }
+    }
+
+    /* Shell between fixed Header & Footer */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: calc(var(--bar-height) + 14px) 24px calc(var(--bar-height) + 20px + env(safe-area-inset-bottom));
     }
 
     /* Progress Bar */
@@ -368,52 +425,18 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 18px 0 8px;
-    }
-
-    /* Footer */
-    .site-footer {
-      position: sticky;
-      bottom: 0;
-      z-index: 40;
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
-      margin-top: 22px;
-      padding: 12px max(24px, calc(50vw - 546px)) calc(14px + env(safe-area-inset-bottom));
-      background: rgba(244, 244, 244, 0.84);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1.5px solid rgba(0, 0, 0, 0.08);
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: rgba(0, 0, 0, 0.62);
-    }
-
-    .site-footer a {
-      color: var(--black);
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      text-decoration-thickness: 1.5px;
-      transition: opacity 0.2s var(--ease);
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      .site-footer a:hover {
-        opacity: 0.7;
-      }
+      padding: 14px 0 6px;
     }
 
     /* Slogan Banner */
     .slogan-wrap {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       animation: fadeSlideUp 0.55s var(--ease) both;
     }
 
     .slogan-title {
-      font-size: clamp(1.3rem, 2.6vw, 1.95rem);
+      font-size: clamp(1.25rem, 2.5vw, 1.88rem);
       font-weight: 700;
       letter-spacing: -0.03em;
       line-height: 1.18;
@@ -429,6 +452,12 @@
       gap: 20px;
       align-items: stretch;
       animation: fadeSlideUp 0.55s 0.06s var(--ease) both;
+      transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .arena.is-switching {
+      opacity: 0.35;
+      transform: translateY(6px);
     }
 
     .product-card {
@@ -437,16 +466,16 @@
       border-radius: var(--radius-lg);
       background: var(--white);
       color: var(--black);
-      padding: 22px 24px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 365px;
+      min-height: 332px;
       box-shadow: 6px 6px 0 var(--black);
       transition:
-        background-color 0.36s var(--ease),
-        color 0.36s var(--ease),
-        box-shadow 0.36s var(--ease);
+        background-color 0.34s var(--ease),
+        color 0.34s var(--ease),
+        box-shadow 0.34s var(--ease);
       user-select: none;
       overflow: hidden;
     }
@@ -490,7 +519,7 @@
       padding: 5px 14px;
       border: 1.5px solid currentColor;
       border-radius: 999px;
-      transition: background-color 0.36s var(--ease), color 0.36s var(--ease), border-color 0.36s var(--ease);
+      transition: background-color 0.34s var(--ease), color 0.34s var(--ease), border-color 0.34s var(--ease);
     }
 
     .is-black .color-badge {
@@ -509,28 +538,20 @@
       display: none;
     }
 
-    .is-black .color-dot {
-      background: var(--white);
-    }
-
-    .is-white .color-dot {
-      background: var(--black);
-    }
-
     /* Product Image Stage */
     .card-stage {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 16px 0;
+      margin: 14px 0;
       position: relative;
-      min-height: 185px;
+      min-height: 172px;
       border-radius: var(--radius-md);
       border: 1.5px solid var(--black);
       background: var(--black);
       color: var(--white);
-      transition: border-color 0.36s var(--ease), background-color 0.36s var(--ease), color 0.36s var(--ease);
+      transition: border-color 0.34s var(--ease), background-color 0.34s var(--ease), color 0.34s var(--ease);
       padding: 16px;
       overflow: hidden;
     }
@@ -541,9 +562,20 @@
       color: var(--black);
     }
 
+    .card-stage.is-img-loading::after {
+      content: '';
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid currentColor;
+      border-top-color: transparent;
+      opacity: 0.45;
+      animation: spin 0.9s linear infinite;
+    }
+
     .product-img {
       max-width: 100%;
-      max-height: 175px;
+      max-height: 165px;
       object-fit: contain;
       pointer-events: none;
       transition: opacity 0.18s var(--ease);
@@ -567,18 +599,18 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 4px;
+      padding-top: 2px;
     }
 
     .product-name {
-      font-size: clamp(1.3rem, 2.1vw, 1.7rem);
+      font-size: clamp(1.25rem, 2.1vw, 1.65rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       color: inherit;
     }
 
     .packaging-tag {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       opacity: 0.68;
       text-transform: uppercase;
@@ -631,27 +663,17 @@
       box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
     }
 
-    .vs-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      opacity: 0.65;
-      text-align: center;
-      width: 100%;
-    }
-
     /* Fixed-Space Dock below cards */
     .action-dock {
       display: grid;
-      margin-top: 22px;
-      min-height: 176px;
+      margin-top: 18px;
+      min-height: 164px;
       align-items: center;
     }
 
     .dock-layer {
       grid-area: 1 / 1;
-      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+      transition: opacity 0.32s var(--ease), transform 0.32s var(--ease), visibility 0.32s;
     }
 
     .action-bar {
@@ -661,11 +683,13 @@
       justify-content: center;
       gap: 12px;
       opacity: 1;
+      visibility: visible;
       transform: translateY(0);
     }
 
     .action-bar.is-hidden-layer {
       opacity: 0;
+      visibility: hidden;
       transform: translateY(-6px);
       pointer-events: none;
     }
@@ -745,8 +769,52 @@
 
     .helper-hint {
       font-size: 0.82rem;
-      opacity: 0.65;
+      line-height: 1.2;
+      opacity: 0.72;
       text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hint-desktop {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      line-height: 1.2;
+    }
+
+    .helper-hint kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 4px 8px;
+      border: 1.5px solid rgba(0, 0, 0, 0.48);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      text-transform: uppercase;
+      transform: translateY(-1px);
+    }
+
+    .hint-touch {
+      display: none;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .hint-desktop {
+        display: none;
+      }
+      .hint-touch {
+        display: inline;
+      }
     }
 
     /* Result Reveal Panel */
@@ -757,12 +825,14 @@
       padding: 20px 24px;
       box-shadow: 7px 7px 0 var(--black);
       opacity: 0;
+      visibility: hidden;
       transform: translateY(8px);
       pointer-events: none;
     }
 
     .result-panel.is-visible {
       opacity: 1;
+      visibility: visible;
       transform: translateY(0);
       pointer-events: auto;
     }
@@ -814,7 +884,7 @@
     }
 
     .result-headline {
-      font-size: clamp(1.15rem, 2vw, 1.48rem);
+      font-size: clamp(1.15rem, 2vw, 1.46rem);
       font-weight: 700;
       letter-spacing: -0.025em;
       line-height: 1.22;
@@ -827,7 +897,7 @@
       margin-bottom: 14px;
     }
 
-    /* Split Percentage Bar (clean edge-to-edge fill with ::after border) */
+    /* Split Percentage Bar */
     .split-bar-labels {
       display: flex;
       justify-content: space-between;
@@ -905,8 +975,8 @@
       border-radius: var(--radius-lg);
       background: var(--black);
       color: var(--white);
-      padding: 34px 30px;
-      margin-bottom: 22px;
+      padding: 32px 28px;
+      margin-bottom: 20px;
       box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.28);
     }
 
@@ -915,8 +985,8 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .archetype-pill {
@@ -933,7 +1003,7 @@
     }
 
     .end-big-stat {
-      font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+      font-size: clamp(2.15rem, 4.8vw, 3.7rem);
       font-weight: 700;
       letter-spacing: -0.04em;
       line-height: 1;
@@ -945,7 +1015,7 @@
       font-size: 0.98rem;
       opacity: 0.82;
       max-width: 600px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .end-ratio-bar {
@@ -995,7 +1065,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
 
     .stat-box {
@@ -1049,7 +1119,7 @@
     .summary-list {
       display: grid;
       gap: 10px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
 
     .summary-row {
@@ -1144,6 +1214,15 @@
       flex-wrap: wrap;
       gap: 14px;
       justify-content: center;
+      align-items: stretch;
+    }
+
+    .end-actions .btn-primary,
+    .end-actions .btn-secondary {
+      min-width: 196px;
+      padding: 15px 28px;
+      font-size: 0.9rem;
+      line-height: 1;
     }
 
     /* Loading & Empty States */
@@ -1232,9 +1311,9 @@
 
     .toast {
       position: fixed;
-      bottom: calc(64px + env(safe-area-inset-bottom));
+      bottom: calc(var(--bar-height) + 16px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%) translateY(16px);
       background: var(--black);
       color: var(--white);
       border: 1.5px solid var(--white);
@@ -1284,12 +1363,8 @@
         gap: 10px;
       }
 
-      .vs-label {
-        width: auto;
-      }
-
       .product-card {
-        min-height: 235px;
+        min-height: 225px;
         padding: 16px 18px;
         box-shadow: 5px 5px 0 var(--black);
       }
@@ -1303,13 +1378,13 @@
       }
 
       .card-stage {
-        min-height: 138px;
+        min-height: 132px;
         margin: 12px 0;
         padding: 12px;
       }
 
       .product-img {
-        max-height: 130px;
+        max-height: 124px;
       }
 
       .result-panel {
@@ -1355,22 +1430,20 @@
     }
 
     @media (max-width: 560px) {
-      .app-shell {
-        padding: 0 16px;
+      :root {
+        --bar-height: 52px;
       }
 
-      /* Mobile Header: [Logo] chromazero (left) ... global packaging verdict (right) */
-      .header {
+      .bg-liquid-blur {
+        filter: blur(46px);
+      }
+
+      .header-inner {
+        padding: 0 16px;
         display: flex;
         align-items: center;
         justify-content: flex-start;
         gap: 8px;
-        padding: 12px 16px;
-        margin-bottom: 10px;
-      }
-
-      .site-footer {
-        padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
       }
 
       .header-center {
@@ -1403,8 +1476,17 @@
         height: 28px;
       }
 
+      .footer-inner {
+        padding: 0 16px;
+        font-size: 0.78rem;
+      }
+
+      .app-shell {
+        padding: calc(var(--bar-height) + 12px) 16px calc(var(--bar-height) + 18px + env(safe-area-inset-bottom));
+      }
+
       .main {
-        padding: 14px 0 6px;
+        padding: 12px 0 4px;
       }
 
       .slogan-wrap {
@@ -1412,12 +1494,12 @@
       }
 
       .slogan-title {
-        font-size: clamp(1.16rem, 4.8vw, 1.38rem);
+        font-size: clamp(1.14rem, 4.7vw, 1.36rem);
       }
 
       .product-card {
-        min-height: 215px;
-        padding: 15px 16px;
+        min-height: 205px;
+        padding: 14px 16px;
         box-shadow: 4px 4px 0 var(--black);
       }
 
@@ -1430,13 +1512,13 @@
       }
 
       .card-stage {
-        min-height: 122px;
+        min-height: 118px;
         margin: 10px 0;
         padding: 10px;
       }
 
       .product-img {
-        max-height: 112px;
+        max-height: 108px;
       }
 
       .swap-btn {
@@ -1445,8 +1527,8 @@
       }
 
       .action-dock {
-        margin-top: 16px;
-        min-height: 124px;
+        margin-top: 14px;
+        min-height: 118px;
       }
 
       #confirm-btn {
@@ -1500,9 +1582,9 @@
     <div class="bg-grain"></div>
   </div>
 
-  <div class="app-shell">
-    <!-- Centered Header: chromazero | [Logo] | global packaging verdict -->
-    <header class="header">
+  <!-- Fixed Header -->
+  <header class="header">
+    <div class="header-inner">
       <div class="header-left">
         <a href="./" class="brand-name">chromazero</a>
       </div>
@@ -1516,8 +1598,10 @@
       <div class="header-right">
         <span class="brand-verdict">global packaging verdict</span>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <div class="app-shell">
     <!-- Progress Bar -->
     <div class="progress-track">
       <div id="progress-fill" class="progress-fill"></div>
@@ -1538,7 +1622,7 @@
             <line x1="17" y1="9" x2="23" y2="15"/>
           </svg>
         </button>
-        <button id="info-btn" class="icon-btn" aria-label="About ChromaZero">
+        <button id="info-btn" class="icon-btn" aria-label="About ChromaZero" title="About ChromaZero">
           <svg data-icon="info" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="9"/>
             <line x1="12" y1="11" x2="12" y2="16"/>
@@ -1579,7 +1663,7 @@
           <h1 class="slogan-title">If these 2 products were to have packaging, what color would it be?</h1>
         </div>
 
-        <div class="arena">
+        <div id="arena" class="arena">
           <!-- Product A -->
           <article id="card-a" class="product-card" aria-label="Product A">
             <div class="card-top">
@@ -1590,7 +1674,7 @@
               </span>
             </div>
 
-            <div class="card-stage">
+            <div id="stage-a" class="card-stage">
               <img id="img-a" class="product-img hidden" alt="" />
               <div id="placeholder-a" class="img-placeholder">
                 <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
@@ -1610,7 +1694,7 @@
 
           <!-- Invert Column -->
           <div class="vs-column">
-            <button id="swap-btn" class="swap-btn" type="button" aria-label="Invert Colors">
+            <button id="swap-btn" class="swap-btn" type="button" aria-label="Invert Colors" title="Invert Colors (Space)">
               <svg data-icon="swap" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7 7H20L16 3"/>
                 <path d="M17 17H4L8 21"/>
@@ -1628,7 +1712,7 @@
               </span>
             </div>
 
-            <div class="card-stage">
+            <div id="stage-b" class="card-stage">
               <img id="img-b" class="product-img hidden" alt="" />
               <div id="placeholder-b" class="img-placeholder">
                 <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
@@ -1656,10 +1740,13 @@
                 <polyline points="20 6 9 17 4 12"/>
               </svg>
             </button>
-            <p id="helper-hint" class="helper-hint">Tap Invert (Space) to swap colors, then confirm (Enter).</p>
+            <p id="helper-hint" class="helper-hint">
+              <span class="hint-desktop">Press <kbd>Space</kbd> to invert and <kbd>Enter</kbd> to confirm</span>
+              <span class="hint-touch">Tap Invert to swap colors, then Confirm.</span>
+            </p>
           </div>
 
-          <div id="result-panel" class="dock-layer result-panel">
+          <div id="result-panel" class="dock-layer result-panel" aria-live="polite">
             <div class="result-grid">
               <div>
                 <div class="result-top-meta">
@@ -1781,19 +1868,19 @@
         <div id="summary-list" class="summary-list"></div>
 
         <div class="end-actions">
-          <button id="share-image-btn" class="btn-primary">
-            <svg data-icon="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <button id="share-image-btn" class="btn-primary" type="button">
+            <svg data-icon="share" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="18" cy="5" r="3"/>
               <circle cx="6" cy="12" r="3"/>
               <circle cx="18" cy="19" r="3"/>
               <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
               <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
             </svg>
-            <span>Create Share Image</span>
+            <span>Share</span>
           </button>
 
-          <button id="play-again-btn" class="btn-secondary">
-            <svg data-icon="refresh" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <button id="play-again-btn" class="btn-secondary" type="button">
+            <svg data-icon="refresh" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"/>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
             </svg>
@@ -1802,11 +1889,15 @@
         </div>
       </section>
     </main>
-
-    <footer class="site-footer">
-      Made by <a href="https://fillabrona.github.io" target="_blank" rel="noopener noreferrer">Fillabrona</a>
-    </footer>
   </div>
+
+  <!-- Fixed Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Made by</span>
+      <a href="https://fillabrona.github.io" target="_blank" rel="noopener noreferrer">Fillabrona</a>
+    </div>
+  </footer>
 
   <!-- Info Modal -->
   <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true">
@@ -1882,7 +1973,7 @@
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
   <canvas id="share-canvas" class="hidden"></canvas>
 
   <script type="module">
@@ -1992,7 +2083,7 @@
       setTimeout(() => el.classList.remove('is-key-active'), 130);
     }
 
-    /* ---------- Eager Image Preloader ---------- */
+    /* ---------- Bandwidth-Smart Image Preloader ---------- */
     const imageCache = new Map();
 
     function preloadImage(rawUrl) {
@@ -2048,8 +2139,8 @@
       return Promise.all(getPairImageUrls(pair).map(preloadImage));
     }
 
-    function preloadAllPairs(allPairs) {
-      allPairs.forEach((pair) => {
+    function preloadRemainingPairs(remainingPairs) {
+      remainingPairs.forEach((pair) => {
         preloadPairImages(pair);
       });
     }
@@ -2239,11 +2330,14 @@
     const emptyView = document.getElementById('empty-view');
     const gameView = document.getElementById('game-view');
     const endView = document.getElementById('end-view');
+    const arena = document.getElementById('arena');
     const roundPill = document.getElementById('round-pill');
     const progressFill = document.getElementById('progress-fill');
 
     const cardA = document.getElementById('card-a');
     const cardB = document.getElementById('card-b');
+    const stageA = document.getElementById('stage-a');
+    const stageB = document.getElementById('stage-b');
     const nameA = document.getElementById('name-a');
     const nameB = document.getElementById('name-b');
     const packTagA = document.getElementById('pack-tag-a');
@@ -2418,19 +2512,18 @@
           return;
         }
 
-        // Preload first pair immediately (wait up to 2s so images appear instantly),
-        // while eagerly preloading all remaining pairs in the background.
-        preloadAllPairs(pairs);
+        // Prioritize pair 0 for fastest initial paint, then preload the rest in background
         await Promise.race([
           preloadPairImages(pairs[0]),
-          new Promise((resolve) => setTimeout(resolve, 2000))
+          new Promise((resolve) => setTimeout(resolve, 1800))
         ]);
+        preloadRemainingPairs(pairs.slice(1));
 
         currentIndex = 0;
         sessionResults = [];
         loadingView.classList.add('hidden');
         gameView.classList.remove('hidden');
-        renderPair();
+        renderPair(false);
       } catch (err) {
         console.error("Firebase init error:", err);
         loadingView.classList.add('hidden');
@@ -2440,11 +2533,12 @@
       }
     }
 
-    function setProductImage(imgEl, placeholderEl, url, altText) {
+    function setProductImage(imgEl, placeholderEl, stageEl, url, altText) {
       const cleanUrl = typeof url === 'string' ? url.trim() : '';
       imgEl.dataset.targetUrl = cleanUrl;
 
       if (!cleanUrl) {
+        stageEl.classList.remove('is-img-loading');
         imgEl.classList.add('hidden');
         imgEl.removeAttribute('src');
         placeholderEl.classList.remove('hidden');
@@ -2453,6 +2547,7 @@
 
       const cached = imageCache.get(cleanUrl);
       if (cached && cached.status === 'loaded') {
+        stageEl.classList.remove('is-img-loading');
         imgEl.alt = altText;
         if (imgEl.getAttribute('src') !== cleanUrl) {
           imgEl.src = cleanUrl;
@@ -2463,18 +2558,21 @@
       }
 
       if (cached && cached.status === 'error') {
+        stageEl.classList.remove('is-img-loading');
         imgEl.classList.add('hidden');
         imgEl.removeAttribute('src');
         placeholderEl.classList.remove('hidden');
         return;
       }
 
-      // Still loading: keep image hidden until ready to avoid flash/broken state
+      // Show sleek loading spinner inside stage while fetching uncached image
+      stageEl.classList.add('is-img-loading');
       imgEl.classList.add('hidden');
       placeholderEl.classList.add('hidden');
 
       preloadImage(cleanUrl).then((entry) => {
         if (imgEl.dataset.targetUrl !== cleanUrl) return;
+        stageEl.classList.remove('is-img-loading');
         if (entry && entry.status === 'loaded') {
           imgEl.alt = altText;
           imgEl.src = cleanUrl;
@@ -2500,8 +2598,8 @@
         badgeTextB.textContent = "White";
         packTagA.textContent = "Black Packaging";
         packTagB.textContent = "White Packaging";
-        setProductImage(imgA, placeholderA, pair.productA.blackImage || pair.productA.whiteImage, `${pair.productA.name} Black`);
-        setProductImage(imgB, placeholderB, pair.productB.whiteImage || pair.productB.blackImage, `${pair.productB.name} White`);
+        setProductImage(imgA, placeholderA, stageA, pair.productA.blackImage || pair.productA.whiteImage, `${pair.productA.name} Black`);
+        setProductImage(imgB, placeholderB, stageB, pair.productB.whiteImage || pair.productB.blackImage, `${pair.productB.name} White`);
       } else {
         cardA.classList.add('is-white');
         cardB.classList.add('is-black');
@@ -2509,39 +2607,51 @@
         badgeTextB.textContent = "Black";
         packTagA.textContent = "White Packaging";
         packTagB.textContent = "Black Packaging";
-        setProductImage(imgA, placeholderA, pair.productA.whiteImage || pair.productA.blackImage, `${pair.productA.name} White`);
-        setProductImage(imgB, placeholderB, pair.productB.blackImage || pair.productB.whiteImage, `${pair.productB.name} Black`);
+        setProductImage(imgA, placeholderA, stageA, pair.productA.whiteImage || pair.productA.blackImage, `${pair.productA.name} White`);
+        setProductImage(imgB, placeholderB, stageB, pair.productB.blackImage || pair.productB.whiteImage, `${pair.productB.name} Black`);
       }
 
       confirmBtn.disabled = hasConfirmed;
       swapBtn.disabled = hasConfirmed;
     }
 
-    function renderPair() {
+    function renderPair(animateTransition = true) {
       cancelRoundAnim();
       const pair = pairs[currentIndex];
       if (pairs[currentIndex + 1]) {
         preloadPairImages(pairs[currentIndex + 1]);
       }
 
-      selection = Math.random() < 0.5 ? 'A_BLACK' : 'A_WHITE';
-      hasConfirmed = false;
+      const updateDOM = () => {
+        selection = Math.random() < 0.5 ? 'A_BLACK' : 'A_WHITE';
+        hasConfirmed = false;
 
-      roundPill.textContent = `${pad2(currentIndex + 1)} / ${pad2(pairs.length)}`;
-      progressFill.style.width = `${(currentIndex / pairs.length) * 100}%`;
+        roundPill.textContent = `${pad2(currentIndex + 1)} / ${pad2(pairs.length)}`;
+        progressFill.style.width = `${(currentIndex / pairs.length) * 100}%`;
 
-      nameA.textContent = pair.productA.name;
-      nameB.textContent = pair.productB.name;
+        nameA.textContent = pair.productA.name;
+        nameB.textContent = pair.productB.name;
 
-      barAgree.style.width = '0%';
-      barAgree.textContent = '';
-      barDisagree.textContent = '';
-      labelAgree.textContent = 'Your Choice: 0%';
-      labelDisagree.textContent = 'Opposite: 0%';
+        barAgree.style.width = '0%';
+        barAgree.textContent = '';
+        barDisagree.textContent = '';
+        labelAgree.textContent = 'Your Choice: 0%';
+        labelDisagree.textContent = 'Opposite: 0%';
 
-      confirmWrap.classList.remove('is-hidden-layer');
-      resultPanel.classList.remove('is-visible');
-      applyVisualSelection();
+        confirmWrap.classList.remove('is-hidden-layer');
+        resultPanel.classList.remove('is-visible');
+        applyVisualSelection();
+      };
+
+      if (animateTransition) {
+        arena.classList.add('is-switching');
+        setTimeout(() => {
+          updateDOM();
+          arena.classList.remove('is-switching');
+        }, 150);
+      } else {
+        updateDOM();
+      }
     }
 
     function triggerInvert() {
@@ -2638,7 +2748,7 @@
       playNextResultSound();
       if (currentIndex < pairs.length - 1) {
         currentIndex++;
-        renderPair();
+        renderPair(true);
       } else {
         showEndScreen();
       }
@@ -3095,7 +3205,7 @@
       gameView.classList.remove('hidden');
       currentIndex = 0;
       sessionResults = [];
-      renderPair();
+      renderPair(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
