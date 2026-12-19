@@ -151,6 +151,7 @@
       pointer-events: none;
       overflow: hidden;
       background: var(--matte-bg);
+      contain: strict;
     }
 
     .matte-liquid-stage {
@@ -169,6 +170,10 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform;
+    }
+
+    html.is-modal-open .matte-liquid-blob {
+      animation-play-state: paused;
     }
 
     .matte-liquid-blob-1 {
@@ -1034,6 +1039,12 @@
       border: 1.5px solid var(--black);
     }
 
+    .result-badge.is-split {
+      background: var(--matte-bg);
+      color: var(--black);
+      border: 1.5px solid var(--black);
+    }
+
     .result-votes-count {
       font-size: 0.8rem;
       font-weight: 600;
@@ -1199,6 +1210,18 @@
       flex-shrink: 0;
     }
 
+    .end-ratio-split {
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--white) 0px,
+        var(--white) 5px,
+        var(--black) 5px,
+        var(--black) 10px
+      );
+      flex-shrink: 0;
+    }
+
     .end-ratio-min {
       height: 100%;
       flex: 1;
@@ -1208,6 +1231,8 @@
     .end-ratio-legend {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
       font-size: 0.8rem;
       font-weight: 600;
       margin-top: 8px;
@@ -1362,6 +1387,12 @@
       color: var(--white);
     }
 
+    .sum-pct-tag.is-split {
+      background: var(--matte-bg);
+      color: var(--black);
+      border-style: dashed;
+    }
+
     .end-actions {
       display: flex;
       flex-wrap: wrap;
@@ -1437,17 +1468,23 @@
       max-height: 88vh;
       max-height: 88dvh;
       overflow-y: auto;
+      overflow-x: clip;
       overscroll-behavior: contain;
-      padding: 26px;
+      padding: 0 26px 26px;
     }
 
     .modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--white);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 14px;
+      margin: 0 -26px 18px;
+      padding: 22px 26px 14px;
       border-bottom: 1.5px solid rgba(0, 0, 0, 0.14);
-      margin-bottom: 18px;
+      border-radius: calc(var(--radius-lg) - 2px) calc(var(--radius-lg) - 2px) 0 0;
     }
 
     .modal-title {
@@ -1721,8 +1758,13 @@
       }
 
       .modal-card {
-        padding: 20px;
+        padding: 0 20px 20px;
         box-shadow: 6px 6px 0 var(--black);
+      }
+
+      .modal-head {
+        margin: 0 -20px 18px;
+        padding: 18px 20px 14px;
       }
 
       .share-btn-grid {
@@ -1968,10 +2010,12 @@
 
           <div class="end-ratio-bar">
             <div id="end-ratio-maj" class="end-ratio-maj" style="width: 0%;"></div>
+            <div id="end-ratio-split" class="end-ratio-split" style="width: 0%;"></div>
             <div id="end-ratio-min" class="end-ratio-min"></div>
           </div>
           <div class="end-ratio-legend">
             <span id="legend-maj">Majority: 0%</span>
+            <span id="legend-split" class="hidden">Split: 0%</span>
             <span id="legend-min">Minority: 0%</span>
           </div>
         </div>
@@ -2062,10 +2106,10 @@
     </div>
   </footer>
 
-  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="info-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 class="modal-title">About ChromaZero</h3>
+        <h3 id="info-modal-title" class="modal-title">About ChromaZero</h3>
         <button class="icon-btn" id="close-info-modal" aria-label="Close">
           <svg data-icon="close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/>
@@ -2082,10 +2126,10 @@
     </div>
   </div>
 
-  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="share-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 class="modal-title">Share Your Results</h3>
+        <h3 id="share-modal-title" class="modal-title">Share Your Results</h3>
         <button class="icon-btn" id="close-share-modal" aria-label="Close">
           <svg data-icon="close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <line x1="18" y1="6" x2="6" y2="18"/>
@@ -2144,6 +2188,8 @@
     import {
       getFirestore, collection, getDocs, doc, updateDoc, addDoc, increment, serverTimestamp, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const CANONICAL_URL = 'https://playchromazero.github.io/';
 
     const updateFallbackFavicon = () => {
       const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -2215,7 +2261,7 @@
     function playClickSound() { playSound('click'); }
     function playInvertSound() { playSound('invert'); }
     function playConfirmSound() { playSound('confirm'); }
-    function playRevealSound(isMajority) { playSound(isMajority ? 'majority_next' : 'minority_next', 80); }
+    function playRevealSound(isMajorityOrTie) { playSound(isMajorityOrTie ? 'majority_next' : 'minority_next', 80); }
     function playNextResultSound() { playSound('next_result'); }
     function playCompleteSound(isMajority) { playSound(isMajority ? 'majority_final' : 'minority_final', 120); }
 
@@ -2375,13 +2421,15 @@
     }
 
     function animateEndScreenStats({
-      total, majCount, minCount, majPct, minPct, avgAgreement, best, rarest, summaryTargets
+      total, majCount, minCount, tieCount, majPct, minPct, tiePct, avgAgreement, best, rarest, hasDistinctRare, summaryTargets
     }) {
       cancelEndAnim();
 
       const endBigStat = document.getElementById('end-big-stat');
       const endRatioMaj = document.getElementById('end-ratio-maj');
+      const endRatioSplit = document.getElementById('end-ratio-split');
       const legendMaj = document.getElementById('legend-maj');
+      const legendSplit = document.getElementById('legend-split');
       const legendMin = document.getElementById('legend-min');
       const statMajCount = document.getElementById('stat-maj-count');
       const statMajPct = document.getElementById('stat-maj-pct');
@@ -2392,15 +2440,20 @@
       const avgNote = document.getElementById('avg-agreement-note');
 
       endRatioMaj.style.width = '0%';
+      endRatioSplit.style.width = '0%';
       endBigStat.textContent = '0% In Majority';
       legendMaj.textContent = 'Majority: 0% (0)';
+      legendSplit.classList.toggle('hidden', tieCount === 0);
+      if (tieCount > 0) legendSplit.textContent = 'Split: 0% (0)';
       legendMin.textContent = 'Minority: 0% (0)';
       statMajCount.textContent = `0 / ${total}`;
       statMajPct.textContent = '0% of rounds';
       statMinCount.textContent = `0 / ${total}`;
       statMinPct.textContent = '0% of rounds';
       statBestPct.textContent = `0% agreed (${best.prodAColor}/${best.prodBColor})`;
-      statRarePct.textContent = `0% agreed (${rarest.prodAColor}/${rarest.prodBColor})`;
+      statRarePct.textContent = hasDistinctRare
+        ? `0% agreed (${rarest.prodAColor}/${rarest.prodBColor})`
+        : 'Need 2+ pairs to compare';
       avgNote.textContent = 'Avg. Match: 0%';
       summaryTargets.forEach(({ el }) => { el.textContent = '0%'; });
 
@@ -2412,24 +2465,33 @@
         const eased = easeOutQuart(rawT);
 
         const curMajFloat = majPct * eased;
+        const curSplitFloat = tiePct * eased;
         const curMajPct = Math.round(curMajFloat);
+        const curSplitPct = Math.round(curSplitFloat);
         const curMinPct = Math.round(minPct * eased);
         const curMajCount = Math.round(majCount * eased);
+        const curSplitCount = Math.round(tieCount * eased);
         const curMinCount = Math.round(minCount * eased);
         const curBestPct = Math.round(best.agreePct * eased);
-        const curRarePct = Math.round(rarest.agreePct * eased);
         const curAvg = Math.round(avgAgreement * eased);
 
         endRatioMaj.style.width = `${curMajFloat}%`;
+        endRatioSplit.style.width = `${curSplitFloat}%`;
         endBigStat.textContent = `${curMajPct}% In Majority`;
         legendMaj.textContent = `Majority: ${curMajPct}% (${curMajCount})`;
+        if (tieCount > 0) {
+          legendSplit.textContent = `Split: ${curSplitPct}% (${curSplitCount})`;
+        }
         legendMin.textContent = `Minority: ${curMinPct}% (${curMinCount})`;
         statMajCount.textContent = `${curMajCount} / ${total}`;
         statMajPct.textContent = `${curMajPct}% of rounds`;
         statMinCount.textContent = `${curMinCount} / ${total}`;
         statMinPct.textContent = `${curMinPct}% of rounds`;
         statBestPct.textContent = `${curBestPct}% agreed (${best.prodAColor}/${best.prodBColor})`;
-        statRarePct.textContent = `${curRarePct}% agreed (${rarest.prodAColor}/${rarest.prodBColor})`;
+        if (hasDistinctRare) {
+          const curRarePct = Math.round(rarest.agreePct * eased);
+          statRarePct.textContent = `${curRarePct}% agreed (${rarest.prodAColor}/${rarest.prodBColor})`;
+        }
         avgNote.textContent = `Avg. Match: ${curAvg}%`;
 
         summaryTargets.forEach(({ el, target }) => {
@@ -2440,15 +2502,21 @@
           endAnimFrame = requestAnimationFrame(step);
         } else {
           endRatioMaj.style.width = `${majPct}%`;
+          endRatioSplit.style.width = `${tiePct}%`;
           endBigStat.textContent = `${majPct}% In Majority`;
           legendMaj.textContent = `Majority: ${majPct}% (${majCount})`;
+          if (tieCount > 0) {
+            legendSplit.textContent = `Split: ${tiePct}% (${tieCount})`;
+          }
           legendMin.textContent = `Minority: ${minPct}% (${minCount})`;
           statMajCount.textContent = `${majCount} / ${total}`;
           statMajPct.textContent = `${majPct}% of rounds`;
           statMinCount.textContent = `${minCount} / ${total}`;
           statMinPct.textContent = `${minPct}% of rounds`;
           statBestPct.textContent = `${best.agreePct}% agreed (${best.prodAColor}/${best.prodBColor})`;
-          statRarePct.textContent = `${rarest.agreePct}% agreed (${rarest.prodAColor}/${rarest.prodBColor})`;
+          if (hasDistinctRare) {
+            statRarePct.textContent = `${rarest.agreePct}% agreed (${rarest.prodAColor}/${rarest.prodBColor})`;
+          }
           avgNote.textContent = `Avg. Match: ${avgAgreement}%`;
           summaryTargets.forEach(({ el, target }) => {
             el.textContent = `${target}%`;
@@ -2828,7 +2896,7 @@
       if (totalVotes === 1) {
         return {
           badge: "First Vote",
-          isMinority: false,
+          tone: "majority",
           headline: "You're the first person to set the standard on this pair.",
           subline: `You locked in ${pairing}. Let's see if the world follows.`
         };
@@ -2837,7 +2905,7 @@
       if (agreePct === 50) {
         return {
           badge: "50 / 50 Split",
-          isMinority: false,
+          tone: "split",
           headline: pick([
             `Deadlocked at 50%. Voters are split right down the middle.`,
             `50% think the same, 50% disagree.`,
@@ -2851,7 +2919,7 @@
       if (agreePct >= 75) {
         return {
           badge: "Overwhelming Majority",
-          isMinority: false,
+          tone: "majority",
           headline: pick([
             `${agreePct}% of people think the exact same.`,
             `You are ${agreePct}% in the majority.`,
@@ -2866,7 +2934,7 @@
       if (agreePct >= 55) {
         return {
           badge: "In The Majority",
-          isMinority: false,
+          tone: "majority",
           headline: pick([
             `You are ${agreePct}% in the majority.`,
             `${agreePct}% of voters think the same way you do.`,
@@ -2881,7 +2949,7 @@
       if (agreePct >= 51) {
         return {
           badge: "Slim Majority",
-          isMinority: false,
+          tone: "majority",
           headline: pick([
             `By a hair: ${agreePct}% of people agree with you.`,
             `Narrow lead: ${agreePct}% in the majority, ${disagreePct}% against.`,
@@ -2895,7 +2963,7 @@
       if (agreePct >= 46) {
         return {
           badge: "Slim Minority",
-          isMinority: true,
+          tone: "minority",
           headline: pick([
             `${disagreePct}% of people disagree with you. A razor-thin upset.`,
             `You're in the ${agreePct}% minority, just shy of flipping the vote.`,
@@ -2909,7 +2977,7 @@
       if (agreePct >= 26) {
         return {
           badge: "In The Minority",
-          isMinority: true,
+          tone: "minority",
           headline: pick([
             `${disagreePct}% of people disagree with you.`,
             `Bold instinct: only ${agreePct}% of people think the same.`,
@@ -2923,7 +2991,7 @@
 
       return {
         badge: "Rare Hot Take",
-        isMinority: true,
+        tone: "minority",
         headline: pick([
           `Hot take! Only ${agreePct}% of people agree with you.`,
           `${disagreePct}% disagree. You're in the rare ${agreePct}% minority.`,
@@ -3112,15 +3180,17 @@
     function triggerInvert() {
       if (hasConfirmed || gameView.classList.contains('hidden')) return;
       selection = selection === 'A_BLACK' ? 'A_WHITE' : 'A_BLACK';
+      try { navigator.vibrate?.(12); } catch (_) {}
       playInvertSound();
       applyVisualSelection(true);
     }
 
-    async function triggerConfirm() {
+    function triggerConfirm() {
       if (!selection || hasConfirmed || gameView.classList.contains('hidden')) return;
       hasConfirmed = true;
       confirmBtn.disabled = true;
       swapBtn.disabled = true;
+      try { navigator.vibrate?.([15, 30, 15]); } catch (_) {}
       playConfirmSound();
 
       const pair = pairs[currentIndex];
@@ -3131,10 +3201,9 @@
       pair.votesABlack = currentABlack;
       pair.votesAWhite = currentAWhite;
 
-      try {
-        await updateDoc(doc(db, "pairs", pair.id), {
-          [field]: increment(1)
-        });
+      updateDoc(doc(db, "pairs", pair.id), {
+        [field]: increment(1)
+      }).then(() => {
         if (auth.currentUser) {
           addDoc(collection(db, "votes"), {
             pairId: pair.id,
@@ -3143,10 +3212,10 @@
             createdAt: serverTimestamp()
           }).catch(() => {});
         }
-      } catch (err) {
+      }).catch((err) => {
         console.error("Vote write failed:", err);
         showToast("Vote recorded locally");
-      }
+      });
 
       const totalVotes = currentABlack + currentAWhite;
       const agreeVotes = selection === 'A_BLACK' ? currentABlack : currentAWhite;
@@ -3155,7 +3224,8 @@
 
       const prodAColor = selection === 'A_BLACK' ? 'Black' : 'White';
       const prodBColor = selection === 'A_BLACK' ? 'White' : 'Black';
-      const isMajority = agreePct >= 50;
+      const isTie = agreePct === 50;
+      const isMajority = agreePct > 50;
 
       sessionResults.push({
         pairId: pair.id,
@@ -3172,7 +3242,8 @@
         agreePct,
         disagreePct,
         totalVotes,
-        isMajority
+        isMajority,
+        isTie
       });
 
       const copy = buildResultCopy(
@@ -3184,6 +3255,7 @@
 
       resultBadge.textContent = copy.badge;
       resultBadge.classList.toggle('is-minority', copy.isMinority);
+      resultBadge.classList.toggle('is-split', isTie);
       resultVotesCount.textContent = `${totalVotes.toLocaleString()} ${totalVotes === 1 ? 'vote' : 'votes'}`;
       resultHeadline.textContent = copy.headline;
       resultSubline.textContent = copy.subline;
@@ -3195,7 +3267,7 @@
       progressFill.style.width = `${((currentIndex + 1) / pairs.length) * 100}%`;
 
       animateRoundResult(prodAColor, prodBColor, agreePct, disagreePct);
-      playRevealSound(isMajority);
+      playRevealSound(isMajority || isTie);
     }
 
     function triggerNext() {
@@ -3219,6 +3291,28 @@
       if (e.key === 'Escape' && anyModalOpen) {
         playClickSound();
         closeModal(anyModalOpen);
+        return;
+      }
+
+      if (e.key === 'Tab' && anyModalOpen) {
+        const focusables = getFocusableElements(anyModalOpen);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !anyModalOpen.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !anyModalOpen.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
         return;
       }
 
@@ -3305,25 +3399,30 @@
       if (!total) return;
 
       const majCount = sessionResults.filter(r => r.isMajority).length;
-      const minCount = total - majCount;
+      const tieCount = sessionResults.filter(r => r.isTie).length;
+      const minCount = total - majCount - tieCount;
       const majPct = Math.round((majCount / total) * 100);
-      const minPct = 100 - majPct;
+      const minPct = tieCount > 0 ? Math.round((minCount / total) * 100) : (100 - majPct);
+      const tiePct = tieCount > 0 ? Math.max(0, 100 - majPct - minPct) : 0;
       const avgAgreement = Math.round(sessionResults.reduce((s, r) => s + r.agreePct, 0) / total);
 
-      playCompleteSound(majPct >= 50);
+      playCompleteSound(majPct >= minPct);
 
       let archetype = "Balanced Mind";
       let subtitle = "You walk the line between universal packaging instincts and bold rebellion.";
-      if (majPct >= 80) {
+      if (tiePct >= 50 && majPct < 50 && minPct < 50) {
+        archetype = "Deadlock Breaker";
+        subtitle = "You consistently landed right on the 50/50 fault line of global taste.";
+      } else if (majPct >= 80) {
         archetype = "Consensus Architect";
         subtitle = "Your packaging instincts align almost completely with the global collective.";
       } else if (majPct >= 60) {
         archetype = "Mainstream Eye";
         subtitle = "You read the room well. Most voters share your black & white intuition.";
-      } else if (majPct <= 25) {
+      } else if (minPct >= 75) {
         archetype = "Pure Contrarian";
         subtitle = "You invert expectations. Where the world sees white, you demand black.";
-      } else if (majPct < 50) {
+      } else if (minPct > majPct) {
         archetype = "Design Rebel";
         subtitle = "You lean against global consensus more often than not.";
       }
@@ -3334,9 +3433,12 @@
       const sortedByAgree = [...sessionResults].sort((a, b) => b.agreePct - a.agreePct);
       const best = sortedByAgree[0];
       const rarest = sortedByAgree[sortedByAgree.length - 1];
+      const hasDistinctRare = total >= 2 && best.pairId !== rarest.pairId;
 
       document.getElementById('stat-best-pair').textContent = `${best.productA} / ${best.productB}`;
-      document.getElementById('stat-rare-pair').textContent = `${rarest.productA} / ${rarest.productB}`;
+      document.getElementById('stat-rare-pair').textContent = hasDistinctRare
+        ? `${rarest.productA} / ${rarest.productB}`
+        : '—';
 
       const listEl = document.getElementById('summary-list');
       listEl.innerHTML = '';
@@ -3345,6 +3447,8 @@
       sessionResults.forEach((r, idx) => {
         const svgA = buildIconSvg(r.iconPathA, r.iconModeA, r.iconViewBoxA, r.prodAColor === 'Black' ? '#ffffff' : '#000000', 17);
         const svgB = buildIconSvg(r.iconPathB, r.iconModeB, r.iconViewBoxB, r.prodBColor === 'Black' ? '#ffffff' : '#000000', 17);
+        const tagClass = r.isMajority ? 'is-maj' : (r.isTie ? 'is-split' : '');
+        const tagLabel = r.isMajority ? 'Majority' : (r.isTie ? 'Split' : 'Minority');
         const row = document.createElement('div');
         row.className = 'summary-row';
         row.style.animationDelay = `${idx * 0.04}s`;
@@ -3366,7 +3470,7 @@
           </div>
           <div class="sum-pct">
             <div class="sum-pct-num">0%</div>
-            <div class="sum-pct-tag ${r.isMajority ? 'is-maj' : ''}">${r.isMajority ? 'Majority' : 'Minority'}</div>
+            <div class="sum-pct-tag ${tagClass}">${tagLabel}</div>
           </div>
         `;
         listEl.appendChild(row);
@@ -3377,11 +3481,14 @@
         total,
         majCount,
         minCount,
+        tieCount,
         majPct,
         minPct,
+        tiePct,
         avgAgreement,
         best,
         rarest,
+        hasDistinctRare,
         summaryTargets
       });
     }
@@ -3410,8 +3517,21 @@
       }
     }
 
-    function truncateText(str, max) {
-      return str.length > max ? str.slice(0, max - 1) + '...' : str;
+    function truncateTextToWidth(ctx, str, maxWidth) {
+      const text = String(str ?? '');
+      if (ctx.measureText(text).width <= maxWidth) return text;
+      const ellipsis = '...';
+      let lo = 0;
+      let hi = text.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (ctx.measureText(text.slice(0, mid) + ellipsis).width <= maxWidth) {
+          lo = mid;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      return text.slice(0, lo).trimEnd() + ellipsis;
     }
 
     async function generateShareCard() {
@@ -3463,8 +3583,11 @@
 
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
+      const tieCount = sessionResults.filter(r => r.isTie).length;
+      const minCount = total - majCount - tieCount;
       const majPct = total ? Math.round((majCount / total) * 100) : 0;
-      const minPct = 100 - majPct;
+      const minPct = tieCount > 0 ? (total ? Math.round((minCount / total) * 100) : 0) : (100 - majPct);
+      const tiePct = tieCount > 0 ? Math.max(0, 100 - majPct - minPct) : 0;
 
       const archetype = document.getElementById('archetype-name').textContent.toUpperCase();
       ctx.strokeStyle = '#FFFFFF';
@@ -3482,12 +3605,41 @@
       ctx.fillText(`${majPct}% MAJORITY`, 76, 276);
 
       const barX = 76, barY = 312, barW = W - 152, barH = 22;
-      if (majPct > 0) {
+      if (majPct > 0 || tiePct > 0) {
         ctx.save();
         drawRoundedRect(ctx, barX, barY, barW, barH, 11);
         ctx.clip();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(barX, barY, Math.round((majPct / 100) * barW), barH);
+        const majW = Math.round((majPct / 100) * barW);
+        if (majW > 0) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(barX, barY, majW, barH);
+        }
+        if (tiePct > 0) {
+          const splitW = (majPct + tiePct >= 100)
+            ? Math.max(0, barW - majW)
+            : Math.round((tiePct / 100) * barW);
+          if (splitW > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(barX + majW, barY, splitW, barH);
+            ctx.clip();
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(barX + majW, barY, splitW, barH);
+            ctx.fillStyle = '#FFFFFF';
+            const stripeW = 7;
+            const period = 14;
+            for (let sx = barX + majW - barH; sx < barX + majW + splitW + barH; sx += period) {
+              ctx.beginPath();
+              ctx.moveTo(sx, barY + barH);
+              ctx.lineTo(sx + stripeW, barY + barH);
+              ctx.lineTo(sx + stripeW + barH, barY);
+              ctx.lineTo(sx + barH, barY);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
         ctx.restore();
       }
       ctx.strokeStyle = '#FFFFFF';
@@ -3498,8 +3650,12 @@
       ctx.font = '600 19px "Space Grotesk", sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.88)';
       ctx.fillText(`Majority: ${majPct}% (${majCount}/${total})`, barX, 362);
+      if (tieCount > 0) {
+        ctx.textAlign = 'center';
+        ctx.fillText(`Split: ${tiePct}% (${tieCount}/${total})`, barX + barW / 2, 362);
+      }
       ctx.textAlign = 'right';
-      ctx.fillText(`Minority: ${minPct}% (${total - majCount}/${total})`, barX + barW, 362);
+      ctx.fillText(`Minority: ${minPct}% (${minCount}/${total})`, barX + barW, 362);
       ctx.textAlign = 'left';
 
       ctx.fillStyle = '#000000';
@@ -3534,7 +3690,7 @@
 
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 23px "Space Grotesk", sans-serif';
-        ctx.fillText(truncateText(r.productA, 18), 146, y + 40);
+        ctx.fillText(truncateTextToWidth(ctx, r.productA, 260), 146, y + 40);
         ctx.font = '500 16px "Space Grotesk", sans-serif';
         ctx.fillText(r.prodAColor, 146, y + 61);
 
@@ -3553,11 +3709,11 @@
 
         ctx.fillStyle = '#000000';
         ctx.font = 'bold 23px "Space Grotesk", sans-serif';
-        ctx.fillText(truncateText(r.productB, 18), 532, y + 40);
+        ctx.fillText(truncateTextToWidth(ctx, r.productB, 280), 532, y + 40);
         ctx.font = '500 16px "Space Grotesk", sans-serif';
         ctx.fillText(r.prodBColor, 532, y + 61);
 
-        ctx.fillStyle = r.isMajority ? '#000000' : '#FFFFFF';
+        ctx.fillStyle = r.isMajority ? '#000000' : (r.isTie ? '#E5E5E5' : '#FFFFFF');
         drawRoundedRect(ctx, W - 238, y + 17, 142, 44, 22);
         ctx.fill();
         ctx.stroke();
@@ -3590,23 +3746,22 @@
       ctx.fillText('If these 2 products had packaging, what color would it be?', 76, footY + 42);
       ctx.font = '500 19px "Space Grotesk", sans-serif';
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.fillText('Try it yourself: https://playchromazero.github.io', 76, footY + 74);
+      ctx.fillText(`Try it yourself: ${CANONICAL_URL.replace(/\/$/, '')}`, 76, footY + 74);
 
       generatedDataUrl = canvas.toDataURL('image/png');
       generatedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       document.getElementById('share-preview-img').src = generatedDataUrl;
-      openModal(document.getElementById('share-modal'));
+      openModal(document.getElementById('share-modal'), document.getElementById('share-image-btn'));
     }
 
     document.getElementById('share-image-btn').addEventListener('click', generateShareCard);
 
     document.getElementById('native-share-btn').addEventListener('click', async () => {
       playClickSound();
-      const shareUrl = 'https://playchromazero.github.io';
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
       const majPct = total ? Math.round((majCount / total) * 100) : 0;
-      const text = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority. ${shareUrl}`;
+      const text = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority. ${CANONICAL_URL}`;
 
       if (navigator.share && generatedBlob) {
         const file = new File([generatedBlob], 'chromazero-results.png', { type: 'image/png' });
@@ -3617,7 +3772,7 @@
           } catch (_) {}
         }
         try {
-          await navigator.share({ title: 'ChromaZero', text: `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.`, url: shareUrl });
+          await navigator.share({ title: 'ChromaZero', text: `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.`, url: CANONICAL_URL });
           return;
         } catch (_) {}
       }
@@ -3627,11 +3782,10 @@
 
     document.getElementById('whatsapp-share-btn').addEventListener('click', () => {
       playClickSound();
-      const shareUrl = 'https://playchromazero.github.io';
       const total = sessionResults.length;
       const majCount = sessionResults.filter(r => r.isMajority).length;
       const majPct = total ? Math.round((majCount / total) * 100) : 0;
-      const msg = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.\n${shareUrl}`;
+      const msg = `Hey, try ChromaZero — it's cool! I got ${majPct}% in the majority.\n${CANONICAL_URL}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     });
 
@@ -3652,7 +3806,7 @@
     document.getElementById('copy-link-btn').addEventListener('click', async () => {
       playClickSound();
       try {
-        await navigator.clipboard.writeText(window.location.href);
+        await navigator.clipboard.writeText(CANONICAL_URL);
         showToast("Game link copied!");
       } catch (_) {
         showToast("Copy failed. Copy URL from address bar.");
@@ -3677,16 +3831,37 @@
     });
 
     let lockedScrollY = 0;
+    let activeModalTrigger = null;
 
-    function openModal(modal) {
+    function getFocusableElements(container) {
+      return Array.from(
+        container.querySelectorAll(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    }
+
+    function openModal(modal, triggerEl = document.activeElement) {
       if (!modal || modal.classList.contains('is-open')) return;
       if (!document.querySelector('.modal-backdrop.is-open')) {
+        activeModalTrigger = triggerEl instanceof HTMLElement ? triggerEl : null;
         lockedScrollY = window.scrollY || window.pageYOffset || 0;
         document.documentElement.classList.add('is-modal-open');
         document.body.classList.add('is-modal-open');
         document.body.style.top = `-${lockedScrollY}px`;
       }
       modal.classList.add('is-open');
+      const card = modal.querySelector('.modal-card');
+      if (card) card.scrollTop = 0;
+      const focusables = getFocusableElements(modal);
+      requestAnimationFrame(() => {
+        if (focusables.length > 0) {
+          focusables[0].focus();
+        } else if (card) {
+          card.setAttribute('tabindex', '-1');
+          card.focus();
+        }
+      });
     }
 
     function closeModal(modal) {
@@ -3697,12 +3872,16 @@
         document.body.classList.remove('is-modal-open');
         document.body.style.top = '';
         window.scrollTo(0, lockedScrollY);
+        if (activeModalTrigger && activeModalTrigger.isConnected) {
+          activeModalTrigger.focus();
+        }
+        activeModalTrigger = null;
       }
     }
 
-    document.getElementById('info-btn').addEventListener('click', () => {
+    document.getElementById('info-btn').addEventListener('click', (e) => {
       playClickSound();
-      openModal(document.getElementById('info-modal'));
+      openModal(document.getElementById('info-modal'), e.currentTarget);
     });
     document.getElementById('close-info-modal').addEventListener('click', () => {
       playClickSound();
