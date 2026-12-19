@@ -66,10 +66,17 @@
       --bar-border: rgba(0, 0, 0, 0.12);
       --bar-height: 60px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-wave: cubic-bezier(0.32, 0, 0.18, 1);
       --font-main: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 18px;
+      --card-pad-y: 20px;
+      --card-pad-x: 22px;
+      --stage-pad: 16px;
+      --stage-my: 14px;
+      --stage-h: 200px;
+      --img-max-h: 170px;
     }
 
     * {
@@ -507,6 +514,13 @@
       animation: fadeSlideUp 0.55s var(--ease) both;
     }
 
+    @media (min-width: 861px) {
+      .slogan-wrap {
+        position: relative;
+        top: -15px;
+      }
+    }
+
     .slogan-title {
       font-size: clamp(1.25rem, 2.5vw, 1.88rem);
       font-weight: 700;
@@ -532,68 +546,102 @@
     }
 
     .product-card {
+      --card-shadow-offset: 6px;
       position: relative;
-      border: 2px solid var(--black);
       border-radius: var(--radius-lg);
-      background: var(--white);
-      color: var(--black);
-      padding: 20px 22px;
+      background: transparent;
+      padding: 1px;
+      display: flex;
+      flex-direction: column;
+      min-height: 332px;
+      user-select: none;
+      isolation: isolate;
+    }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translate(var(--card-shadow-offset), var(--card-shadow-offset));
+      border-radius: inherit;
+      background: var(--black);
+      transition: background-color 0.6s var(--ease-wave);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .product-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 2px solid var(--black);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .product-card.is-black::before {
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    .product-card.is-white::before {
+      background: var(--black);
+    }
+
+    .card-clip {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border-radius: calc(var(--radius-lg) - 1px);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Full-card face: base and masked ripple layers share identical layout */
+    .card-face {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 332px;
-      box-shadow: 6px 6px 0 var(--black);
-      transition:
-        background-color 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-      user-select: none;
-      overflow: hidden;
-      isolation: isolate;
-      will-change: transform;
-    }
-
-    .product-card.is-black {
-      background: var(--black);
-      color: var(--white);
-      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.32);
-    }
-
-    .product-card.is-white {
+      flex: 1;
+      width: 100%;
+      padding: calc(var(--card-pad-y) + 1px) calc(var(--card-pad-x) + 1px);
       background: var(--white);
       color: var(--black);
-      box-shadow: 6px 6px 0 var(--black);
     }
 
-    .card-liquid-ripple {
-      position: absolute;
-      width: 150%;
-      height: 150%;
-      left: 50%;
-      top: 50%;
-      transform: translate3d(-50%, -50%, 0) scale(0);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-      will-change: transform, opacity;
+    .card-face.is-black {
+      background: var(--black);
+      color: var(--white);
     }
 
-    .card-ai-veil {
+    .card-face.is-white {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .card-wave-host {
       position: absolute;
-      inset: -20%;
-      opacity: 0;
+      inset: 0;
+      z-index: 2;
       pointer-events: none;
-      z-index: 3;
-      will-change: transform, opacity;
+      border-radius: inherit;
+      overflow: hidden;
+      clip-path: inset(0 round calc(var(--radius-lg) - 1px));
+    }
+
+    .card-face.is-wave-layer {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      border-radius: inherit;
     }
 
     .card-top {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 2;
     }
 
     .card-index {
@@ -608,23 +656,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 82px;
       font-size: 0.76rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      padding: 5px 14px;
+      padding: 5px 0;
       border: 1.5px solid currentColor;
       border-radius: 999px;
-      transition: background-color 0.44s var(--ease), color 0.44s var(--ease), border-color 0.44s var(--ease);
+      text-align: center;
+      flex-shrink: 0;
     }
 
-    .is-black .color-badge {
+    .card-face.is-black .color-badge {
       background: var(--white);
       color: var(--black);
       border-color: var(--white);
     }
 
-    .is-white .color-badge {
+    .card-face.is-white .color-badge {
       background: var(--black);
       color: var(--white);
       border-color: var(--black);
@@ -639,23 +689,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 14px 0;
       position: relative;
-      z-index: 2;
-      height: 200px;
+      height: var(--stage-h);
+      margin: var(--stage-my) 0;
+      padding: var(--stage-pad);
       border-radius: var(--radius-md);
-      border: 1.5px solid var(--black);
+      overflow: hidden;
       background: var(--black);
       color: var(--white);
-      transition: border-color 0.44s var(--ease), background-color 0.44s var(--ease), color 0.44s var(--ease);
-      padding: 16px;
-      overflow: hidden;
     }
 
-    .is-black .card-stage {
-      border-color: var(--white);
+    .card-face.is-black .card-stage {
       background: var(--white);
       color: var(--black);
+    }
+
+    .card-face.is-white .card-stage {
+      background: var(--black);
+      color: var(--white);
     }
 
     .card-stage.is-img-loading::after {
@@ -669,34 +720,13 @@
       animation: spin 0.9s linear infinite;
     }
 
-    .stage-ai-glow {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-      will-change: opacity, transform;
-    }
-
-    .stage-img-wrap {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      will-change: transform, opacity;
-      transform: translate3d(0, 0, 0);
-    }
-
     .product-img {
       max-width: 100%;
-      max-height: 165px;
+      max-height: var(--img-max-h);
       object-fit: contain;
       pointer-events: none;
-      transition: opacity 0.18s var(--ease);
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .img-placeholder {
@@ -712,8 +742,6 @@
     }
 
     .card-bottom {
-      position: relative;
-      z-index: 2;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -735,6 +763,9 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       flex-shrink: 0;
+      min-width: 132px;
+      text-align: right;
+      white-space: nowrap;
     }
 
     .vs-column {
@@ -760,10 +791,6 @@
       transition: background-color 0.22s var(--ease), color 0.22s var(--ease), transform 0.14s var(--ease), box-shadow 0.14s var(--ease);
     }
 
-    .swap-btn svg {
-      transition: none;
-    }
-
     @media (hover: hover) and (pointer: fine) {
       .swap-btn:hover:not(:disabled) {
         background: var(--black);
@@ -782,6 +809,7 @@
     }
 
     .action-dock {
+      position: relative;
       display: grid;
       margin-top: 18px;
       min-height: 164px;
@@ -886,8 +914,9 @@
 
     .helper-hint {
       font-size: 0.82rem;
+      font-weight: 500;
       line-height: 1.2;
-      opacity: 0.78;
+      color: rgba(0, 0, 0, 0.65);
       text-align: center;
       display: flex;
       align-items: center;
@@ -909,15 +938,18 @@
       align-items: center;
       justify-content: center;
       font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       line-height: 1;
+      color: rgba(0, 0, 0, 0.95);
+      background: rgba(255, 255, 255, 0.82);
       padding: 4px 8px;
-      border: 1.5px solid rgba(0, 0, 0, 0.48);
+      border: 1.5px solid rgba(0, 0, 0, 0.34);
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.24);
       text-transform: uppercase;
+      user-select: none;
       transform: translateY(-1px);
     }
 
@@ -951,6 +983,15 @@
       visibility: visible;
       transform: translateY(0);
       pointer-events: auto;
+    }
+
+    @media (min-width: 861px) {
+      .result-panel {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+      }
     }
 
     .result-grid {
@@ -1479,6 +1520,15 @@
     }
 
     @media (max-width: 860px) {
+      :root {
+        --card-pad-y: 16px;
+        --card-pad-x: 18px;
+        --stage-pad: 12px;
+        --stage-my: 12px;
+        --stage-h: 152px;
+        --img-max-h: 124px;
+      }
+
       .arena {
         grid-template-columns: 1fr;
         gap: 10px;
@@ -1490,9 +1540,8 @@
       }
 
       .product-card {
-        min-height: 225px;
-        padding: 16px 18px;
-        box-shadow: 5px 5px 0 var(--black);
+        --card-shadow-offset: 4px;
+        min-height: 205px;
       }
 
       .product-card.is-black {
@@ -1501,16 +1550,6 @@
 
       .product-card.is-white {
         box-shadow: 5px 5px 0 var(--black);
-      }
-
-      .card-stage {
-        height: 152px;
-        margin: 12px 0;
-        padding: 12px;
-      }
-
-      .product-img {
-        max-height: 124px;
       }
 
       .result-panel {
@@ -1558,6 +1597,12 @@
     @media (max-width: 560px) {
       :root {
         --bar-height: 52px;
+        --card-pad-y: 14px;
+        --card-pad-x: 16px;
+        --stage-pad: 10px;
+        --stage-my: 10px;
+        --stage-h: 132px;
+        --img-max-h: 108px;
       }
 
       .header-inner {
@@ -1620,9 +1665,8 @@
       }
 
       .product-card {
+        --card-shadow-offset: 4px;
         min-height: 205px;
-        padding: 14px 16px;
-        box-shadow: 4px 4px 0 var(--black);
       }
 
       .product-card.is-black {
@@ -1633,14 +1677,13 @@
         box-shadow: 4px 4px 0 var(--black);
       }
 
-      .card-stage {
-        height: 132px;
-        margin: 10px 0;
-        padding: 10px;
+      .color-badge {
+        width: 78px;
       }
 
-      .product-img {
-        max-height: 108px;
+      .packaging-tag {
+        font-size: 0.72rem;
+        min-width: 122px;
       }
 
       .swap-btn {
@@ -1780,36 +1823,35 @@
         </div>
 
         <div id="arena" class="arena">
-          <article id="card-a" class="product-card" aria-label="Product A">
-            <div id="ripple-a" class="card-liquid-ripple" aria-hidden="true"></div>
-            <div id="veil-a" class="card-ai-veil" aria-hidden="true"></div>
+          <article id="card-a" class="product-card is-black" aria-label="Product A">
+            <div id="card-clip-a" class="card-clip">
+              <div id="face-a" class="card-face is-black">
+                <div class="card-top">
+                  <span class="card-index">01</span>
+                  <span class="color-badge">
+                    <span class="color-dot"></span>
+                    <span class="badge-text">Black</span>
+                  </span>
+                </div>
 
-            <div class="card-top">
-              <span class="card-index">01</span>
-              <span id="badge-a" class="color-badge">
-                <span class="color-dot"></span>
-                <span id="badge-text-a">Black</span>
-              </span>
-            </div>
+                <div class="card-stage">
+                  <img class="product-img hidden" alt="" />
+                  <div class="img-placeholder">
+                    <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                      <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
+                      <path d="M3 7L12 12L21 7"/>
+                      <line x1="12" y1="12" x2="12" y2="22"/>
+                    </svg>
+                    <span>No Image</span>
+                  </div>
+                </div>
 
-            <div id="stage-a" class="card-stage">
-              <div id="stage-glow-a" class="stage-ai-glow" aria-hidden="true"></div>
-              <div id="img-wrap-a" class="stage-img-wrap">
-                <img id="img-a" class="product-img hidden" alt="" />
-                <div id="placeholder-a" class="img-placeholder">
-                  <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-                    <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
-                    <path d="M3 7L12 12L21 7"/>
-                    <line x1="12" y1="12" x2="12" y2="22"/>
-                  </svg>
-                  <span>No Image</span>
+                <div class="card-bottom">
+                  <h2 class="product-name"></h2>
+                  <span class="packaging-tag">Black Packaging</span>
                 </div>
               </div>
-            </div>
-
-            <div class="card-bottom">
-              <h2 id="name-a" class="product-name"></h2>
-              <span id="pack-tag-a" class="packaging-tag">Black Packaging</span>
+              <div id="card-wave-host-a" class="card-wave-host" aria-hidden="true"></div>
             </div>
           </article>
 
@@ -1822,36 +1864,35 @@
             </button>
           </div>
 
-          <article id="card-b" class="product-card" aria-label="Product B">
-            <div id="ripple-b" class="card-liquid-ripple" aria-hidden="true"></div>
-            <div id="veil-b" class="card-ai-veil" aria-hidden="true"></div>
+          <article id="card-b" class="product-card is-white" aria-label="Product B">
+            <div id="card-clip-b" class="card-clip">
+              <div id="face-b" class="card-face is-white">
+                <div class="card-top">
+                  <span class="card-index">02</span>
+                  <span class="color-badge">
+                    <span class="color-dot"></span>
+                    <span class="badge-text">White</span>
+                  </span>
+                </div>
 
-            <div class="card-top">
-              <span class="card-index">02</span>
-              <span id="badge-b" class="color-badge">
-                <span class="color-dot"></span>
-                <span id="badge-text-b">White</span>
-              </span>
-            </div>
+                <div class="card-stage">
+                  <img class="product-img hidden" alt="" />
+                  <div class="img-placeholder">
+                    <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+                      <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
+                      <path d="M3 7L12 12L21 7"/>
+                      <line x1="12" y1="12" x2="12" y2="22"/>
+                    </svg>
+                    <span>No Image</span>
+                  </div>
+                </div>
 
-            <div id="stage-b" class="card-stage">
-              <div id="stage-glow-b" class="stage-ai-glow" aria-hidden="true"></div>
-              <div id="img-wrap-b" class="stage-img-wrap">
-                <img id="img-b" class="product-img hidden" alt="" />
-                <div id="placeholder-b" class="img-placeholder">
-                  <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
-                    <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
-                    <path d="M3 7L12 12L21 7"/>
-                    <line x1="12" y1="12" x2="12" y2="22"/>
-                  </svg>
-                  <span>No Image</span>
+                <div class="card-bottom">
+                  <h2 class="product-name"></h2>
+                  <span class="packaging-tag">White Packaging</span>
                 </div>
               </div>
-            </div>
-
-            <div class="card-bottom">
-              <h2 id="name-b" class="product-name"></h2>
-              <span id="pack-tag-b" class="packaging-tag">White Packaging</span>
+              <div id="card-wave-host-b" class="card-wave-host" aria-hidden="true"></div>
             </div>
           </article>
         </div>
@@ -2441,7 +2482,79 @@
     let sessionResults = [];
     let generatedBlob = null;
     let generatedDataUrl = null;
-    const activeCardAnimations = new WeakMap();
+
+    const WAVE_DURATION = 600;
+    const NUDGE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const MAX_ACTIVE_WAVES = 4;
+
+    const MASK_STOPS = [
+      { p: 0.00, a: 1.00 },
+      { p: 0.20, a: 0.92 },
+      { p: 0.40, a: 0.72 },
+      { p: 0.60, a: 0.38 },
+      { p: 0.80, a: 0.12 },
+      { p: 1.00, a: 0.00 }
+    ];
+
+    function cubicBezierEase(t, x1, y1, x2, y2) {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      const cx = 3 * x1;
+      const bx = 3 * (x2 - x1) - cx;
+      const ax = 1 - cx - bx;
+      const cy = 3 * y1;
+      const by = 3 * (y2 - y1) - cy;
+      const ay = 1 - cy - by;
+
+      let u = t;
+      for (let i = 0; i < 6; i++) {
+        const x = ((ax * u + bx) * u + cx) * u - t;
+        const dx = (3 * ax * u + 2 * bx) * u + cx;
+        if (Math.abs(x) < 1e-4 || Math.abs(dx) < 1e-5) break;
+        u -= x / dx;
+      }
+      u = Math.max(0, Math.min(1, u));
+      return ((ay * u + by) * u + cy) * u;
+    }
+
+    function waveEase(t) {
+      return cubicBezierEase(t, 0.32, 0, 0.18, 1);
+    }
+
+    function buildSoftRadialMask(cx, cy, inner, feather) {
+      if (inner + feather <= 0) {
+        return `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 1px)`;
+      }
+      const stops = MASK_STOPS.map((s) => ({
+        r: inner + feather * s.p,
+        a: s.a
+      }));
+
+      const parts = [];
+      if (stops[0].r >= 0) {
+        for (let i = 0; i < stops.length; i++) {
+          parts.push(`rgba(0,0,0,${stops[i].a.toFixed(3)}) ${stops[i].r.toFixed(1)}px`);
+        }
+      } else {
+        for (let i = 0; i < stops.length - 1; i++) {
+          const sA = stops[i];
+          const sB = stops[i + 1];
+          if (sA.r < 0 && sB.r >= 0) {
+            const frac = (0 - sA.r) / Math.max(0.001, sB.r - sA.r);
+            const a0 = sA.a + (sB.a - sA.a) * frac;
+            parts.push(`rgba(0,0,0,${a0.toFixed(3)}) 0px`);
+            for (let j = i + 1; j < stops.length; j++) {
+              if (stops[j].r > 0) {
+                parts.push(`rgba(0,0,0,${stops[j].a.toFixed(3)}) ${stops[j].r.toFixed(1)}px`);
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      return `radial-gradient(circle at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, ${parts.join(', ')})`;
+    }
 
     const loadingView = document.getElementById('loading-view');
     const emptyView = document.getElementById('empty-view');
@@ -2453,26 +2566,6 @@
 
     const cardA = document.getElementById('card-a');
     const cardB = document.getElementById('card-b');
-    const rippleA = document.getElementById('ripple-a');
-    const rippleB = document.getElementById('ripple-b');
-    const veilA = document.getElementById('veil-a');
-    const veilB = document.getElementById('veil-b');
-    const stageA = document.getElementById('stage-a');
-    const stageB = document.getElementById('stage-b');
-    const stageGlowA = document.getElementById('stage-glow-a');
-    const stageGlowB = document.getElementById('stage-glow-b');
-    const imgWrapA = document.getElementById('img-wrap-a');
-    const imgWrapB = document.getElementById('img-wrap-b');
-    const nameA = document.getElementById('name-a');
-    const nameB = document.getElementById('name-b');
-    const packTagA = document.getElementById('pack-tag-a');
-    const packTagB = document.getElementById('pack-tag-b');
-    const imgA = document.getElementById('img-a');
-    const imgB = document.getElementById('img-b');
-    const placeholderA = document.getElementById('placeholder-a');
-    const placeholderB = document.getElementById('placeholder-b');
-    const badgeTextA = document.getElementById('badge-text-a');
-    const badgeTextB = document.getElementById('badge-text-b');
     const swapBtn = document.getElementById('swap-btn');
     const confirmWrap = document.getElementById('confirm-wrap');
     const confirmBtn = document.getElementById('confirm-btn');
@@ -2489,125 +2582,232 @@
     const nextBtn = document.getElementById('next-btn');
     const nextBtnText = document.getElementById('next-btn-text');
 
-    function randRange(min, max) {
-      return min + Math.random() * (max - min);
+    const PLACEHOLDER_SVG = `
+      <svg data-icon="package" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/>
+        <path d="M3 7L12 12L21 7"/>
+        <line x1="12" y1="12" x2="12" y2="22"/>
+      </svg>
+      <span>No Image</span>
+    `;
+
+    function getFaceRefs(faceEl) {
+      return {
+        face: faceEl,
+        index: faceEl.querySelector('.card-index'),
+        badgeText: faceEl.querySelector('.badge-text'),
+        stage: faceEl.querySelector('.card-stage'),
+        img: faceEl.querySelector('.product-img'),
+        placeholder: faceEl.querySelector('.img-placeholder'),
+        name: faceEl.querySelector('.product-name'),
+        packTag: faceEl.querySelector('.packaging-tag')
+      };
     }
 
-    function cancelCardAnims(el) {
-      const list = activeCardAnimations.get(el);
-      if (list) {
-        list.forEach(a => {
-          try { a.cancel(); } catch (_) {}
-        });
+    function createCardState(prefix, indexLabel) {
+      const baseFace = document.getElementById(`face-${prefix}`);
+      return {
+        indexLabel,
+        card: document.getElementById(`card-${prefix}`),
+        clip: document.getElementById(`card-clip-${prefix}`),
+        baseFace,
+        baseRefs: getFaceRefs(baseFace),
+        waveHost: document.getElementById(`card-wave-host-${prefix}`),
+        activeWaves: [],
+        nudgeAnim: null
+      };
+    }
+
+    const stateA = createCardState('a', '01');
+    const stateB = createCardState('b', '02');
+
+    function populateCardFace(refs, indexLabel, productName, isBlack, imgUrl, imgAlt) {
+      refs.face.classList.toggle('is-black', isBlack);
+      refs.face.classList.toggle('is-white', !isBlack);
+      refs.index.textContent = indexLabel;
+      refs.badgeText.textContent = isBlack ? 'Black' : 'White';
+      refs.name.textContent = productName;
+      refs.packTag.textContent = isBlack ? 'Black Packaging' : 'White Packaging';
+      setProductImage(refs.img, refs.placeholder, refs.stage, imgUrl, imgAlt);
+    }
+
+    function createWaveFace(indexLabel, productName, isBlack, imgUrl, imgAlt) {
+      const face = document.createElement('div');
+      face.className = `card-face is-wave-layer ${isBlack ? 'is-black' : 'is-white'}`;
+      face.innerHTML = `
+        <div class="card-top">
+          <span class="card-index"></span>
+          <span class="color-badge">
+            <span class="color-dot"></span>
+            <span class="badge-text"></span>
+          </span>
+        </div>
+        <div class="card-stage">
+          <img class="product-img hidden" alt="" />
+          <div class="img-placeholder hidden">${PLACEHOLDER_SVG}</div>
+        </div>
+        <div class="card-bottom">
+          <h2 class="product-name"></h2>
+          <span class="packaging-tag"></span>
+        </div>
+      `;
+      const refs = getFaceRefs(face);
+      populateCardFace(refs, indexLabel, productName, isBlack, imgUrl, imgAlt);
+      return face;
+    }
+
+    function resetCardWaves(cs) {
+      if (cs.nudgeAnim) {
+        try { cs.nudgeAnim.cancel(); } catch (_) {}
+        cs.nudgeAnim = null;
       }
-      activeCardAnimations.set(el, []);
+      cs.activeWaves.forEach((w) => {
+        w.done = true;
+        if (w.rafId !== null) {
+          cancelAnimationFrame(w.rafId);
+          w.rafId = null;
+        }
+        w.el.remove();
+      });
+      cs.activeWaves = [];
+      cs.waveHost.innerHTML = '';
     }
 
-    function playFluidInvertAnimation(cardEl, rippleEl, veilEl, stageGlowEl, imgWrapEl, targetIsBlack, baseDelay) {
+    function pruneOldestWaves(cs) {
+      while (cs.activeWaves.length >= MAX_ACTIVE_WAVES) {
+        const oldest = cs.activeWaves.shift();
+        if (!oldest) break;
+        oldest.done = true;
+        if (oldest.rafId !== null) {
+          cancelAnimationFrame(oldest.rafId);
+          oldest.rafId = null;
+        }
+        populateCardFace(cs.baseRefs, cs.indexLabel, oldest.productName, oldest.isBlack, oldest.imgUrl, oldest.imgAlt);
+        oldest.el.remove();
+      }
+    }
+
+    function launchFullCardRipple(cs, productName, targetIsBlack, imgUrl, imgAlt, swapCenter) {
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        resetCardWaves(cs);
+        populateCardFace(cs.baseRefs, cs.indexLabel, productName, targetIsBlack, imgUrl, imgAlt);
         return;
       }
 
-      cancelCardAnims(cardEl);
-      const bucket = [];
-      activeCardAnimations.set(cardEl, bucket);
+      pruneOldestWaves(cs);
 
-      const ox = randRange(18, 82).toFixed(1);
-      const oy = randRange(20, 80).toFixed(1);
-      const angle = Math.round(randRange(20, 160)) + (Math.random() < 0.5 ? 0 : 180);
-      const dur = Math.round(randRange(380, 460));
-      const delay = baseDelay + Math.round(randRange(0, 25));
-      const cardTilt = (randRange(-0.7, 0.7) * (Math.random() < 0.5 ? 1 : -1)).toFixed(2);
-      const floatY = randRange(1.8, 3.2).toFixed(1);
+      const cardRect = cs.card.getBoundingClientRect();
+      const hostRect = cs.waveHost.getBoundingClientRect();
+      const bx = swapCenter.x;
+      const by = swapCenter.y;
 
-      const rippleTint = targetIsBlack ? 'rgba(255, 255, 255, 0.32)' : 'rgba(0, 0, 0, 0.22)';
-      const rippleCore = targetIsBlack ? 'rgba(255, 255, 255, 0.50)' : 'rgba(0, 0, 0, 0.32)';
-      rippleEl.style.left = `${ox}%`;
-      rippleEl.style.top = `${oy}%`;
-      rippleEl.style.borderRadius = '50%';
-      rippleEl.style.background = `radial-gradient(circle at center, ${rippleCore} 0%, ${rippleTint} 40%, transparent 72%)`;
+      const ox = bx - hostRect.left;
+      const oy = by - hostRect.top;
 
-      const beamBright = targetIsBlack ? 'rgba(255, 255, 255, 0.34)' : 'rgba(0, 0, 0, 0.18)';
-      const beamEdge = targetIsBlack ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.05)';
-      veilEl.style.background = `linear-gradient(${angle}deg, transparent 25%, ${beamEdge} 42%, ${beamBright} 50%, ${beamEdge} 58%, transparent 75%)`;
+      const nearX = Math.max(hostRect.left, Math.min(bx, hostRect.right));
+      const nearY = Math.max(hostRect.top, Math.min(by, hostRect.bottom));
+      const dMin = Math.hypot(bx - nearX, by - nearY);
 
-      const glowColor = targetIsBlack ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.22)';
-      stageGlowEl.style.background = `radial-gradient(circle at ${ox}% ${oy}%, ${glowColor} 0%, transparent 68%)`;
+      const farX = Math.abs(bx - hostRect.left) > Math.abs(bx - hostRect.right) ? hostRect.left : hostRect.right;
+      const farY = Math.abs(by - hostRect.top) > Math.abs(by - hostRect.bottom) ? hostRect.top : hostRect.bottom;
+      const dMax = Math.ceil(Math.hypot(bx - farX, by - farY)) + 8;
 
-      const cardAnim = cardEl.animate(
-        [
-          { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)' },
-          { transform: `translate3d(0, ${floatY}px, 0) scale(0.99) rotate(${cardTilt}deg)`, offset: 0.38 },
-          { transform: `translate3d(0, ${(-floatY * 0.3).toFixed(1)}px, 0) scale(1.004) rotate(${(-cardTilt * 0.3).toFixed(2)}deg)`, offset: 0.74 },
-          { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)' }
-        ],
-        {
-          duration: dur,
-          delay,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-        }
-      );
-      bucket.push(cardAnim);
+      const diag = Math.hypot(hostRect.width, hostRect.height);
+      const feather = Math.round(Math.max(48, Math.min(84, diag * 0.14)));
 
-      const rippleAnim = rippleEl.animate(
-        [
-          { transform: 'translate3d(-50%, -50%, 0) scale(0.1)', opacity: 0.8 },
-          { transform: 'translate3d(-50%, -50%, 0) scale(1.2)', opacity: 0.55, offset: 0.45 },
-          { transform: 'translate3d(-50%, -50%, 0) scale(2.2)', opacity: 0 }
-        ],
-        {
-          duration: dur + 30,
-          delay,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)'
-        }
-      );
-      bucket.push(rippleAnim);
+      const startOuter = Math.max(0, dMin - 4);
+      const endOuter = dMax + feather + 24;
 
-      const sweepDir = Math.random() < 0.5 ? 1 : -1;
-      const veilAnim = veilEl.animate(
-        [
-          { transform: `translate3d(${-34 * sweepDir}%, ${-18 * sweepDir}%, 0)`, opacity: 0 },
-          { transform: 'translate3d(0%, 0%, 0)', opacity: 0.95, offset: 0.44 },
-          { transform: `translate3d(${34 * sweepDir}%, ${18 * sweepDir}%, 0)`, opacity: 0 }
-        ],
-        {
-          duration: dur,
-          delay,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-        }
-      );
-      bucket.push(veilAnim);
+      const waveFace = createWaveFace(cs.indexLabel, productName, targetIsBlack, imgUrl, imgAlt);
+      const startMask = buildSoftRadialMask(ox, oy, startOuter - feather, feather);
+      waveFace.style.webkitMaskImage = startMask;
+      waveFace.style.maskImage = startMask;
+      cs.waveHost.appendChild(waveFace);
 
-      const glowAnim = stageGlowEl.animate(
-        [
-          { opacity: 0, transform: 'scale(0.85)' },
-          { opacity: 0.9, transform: 'scale(1.05)', offset: 0.4 },
-          { opacity: 0, transform: 'scale(1.18)' }
-        ],
-        {
-          duration: dur,
-          delay,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-        }
-      );
-      bucket.push(glowAnim);
+      // Pure directional impulse (no scale) so borders and corners remain crisp
+      const cardCenterX = cardRect.left + cardRect.width / 2;
+      const cardCenterY = cardRect.top + cardRect.height / 2;
+      const vx = cardCenterX - bx;
+      const vy = cardCenterY - by;
+      const vLen = Math.hypot(vx, vy) || 1;
+      const pushX = ((vx / vLen) * 3).toFixed(2);
+      const pushY = ((vy / vLen) * 3).toFixed(2);
 
-      if (imgWrapEl) {
-        const imgPop = imgWrapEl.animate(
-          [
-            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
-            { transform: 'translate3d(0, -2px, 0) scale(0.965)', opacity: 0.84, offset: 0.36 },
-            { transform: 'translate3d(0, 0.5px, 0) scale(1.018)', opacity: 0.98, offset: 0.72 },
-            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 }
-          ],
-          {
-            duration: dur - 20,
-            delay,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
-          }
-        );
-        bucket.push(imgPop);
+      if (cs.nudgeAnim) {
+        try { cs.nudgeAnim.cancel(); } catch (_) {}
       }
+      cs.nudgeAnim = cs.card.animate(
+        [
+          { transform: 'translate3d(0, 0, 0)' },
+          { transform: `translate3d(${pushX}px, ${pushY}px, 0)`, offset: 0.25 },
+          { transform: 'translate3d(0, 0, 0)' }
+        ],
+        {
+          duration: 420,
+          easing: NUDGE_EASING
+        }
+      );
+
+      const waveRecord = {
+        productName,
+        isBlack: targetIsBlack,
+        imgUrl,
+        imgAlt,
+        el: waveFace,
+        rafId: null,
+        done: false
+      };
+      cs.activeWaves.push(waveRecord);
+
+      const startTime = performance.now();
+
+      function finishWave() {
+        if (waveRecord.done) return;
+        waveRecord.done = true;
+        waveRecord.rafId = null;
+
+        const idx = cs.activeWaves.indexOf(waveRecord);
+        if (idx !== -1) {
+          const toRemove = cs.activeWaves.splice(0, idx + 1);
+          toRemove.forEach((w) => {
+            w.done = true;
+            if (w.rafId !== null) {
+              cancelAnimationFrame(w.rafId);
+              w.rafId = null;
+            }
+            w.el.remove();
+          });
+          populateCardFace(
+            cs.baseRefs,
+            cs.indexLabel,
+            waveRecord.productName,
+            waveRecord.isBlack,
+            waveRecord.imgUrl,
+            waveRecord.imgAlt
+          );
+        }
+      }
+
+      function step(now) {
+        if (waveRecord.done) return;
+
+        const rawT = Math.min(1, (now - startTime) / WAVE_DURATION);
+        const eased = waveEase(rawT);
+        const outer = startOuter + (endOuter - startOuter) * eased;
+        const inner = outer - feather;
+
+        const mask = buildSoftRadialMask(ox, oy, inner, feather);
+        waveFace.style.webkitMaskImage = mask;
+        waveFace.style.maskImage = mask;
+
+        if (rawT < 1) {
+          waveRecord.rafId = requestAnimationFrame(step);
+        } else {
+          finishWave();
+        }
+      }
+
+      waveRecord.rafId = requestAnimationFrame(step);
     }
 
     function showToast(msg) {
@@ -2815,7 +3015,7 @@
       placeholderEl.classList.add('hidden');
 
       preloadImage(cleanUrl).then((entry) => {
-        if (imgEl.dataset.targetUrl !== cleanUrl) return;
+        if (!stageEl.isConnected || imgEl.dataset.targetUrl !== cleanUrl) return;
         stageEl.classList.remove('is-img-loading');
         if (entry && entry.status === 'loaded') {
           imgEl.alt = altText;
@@ -2832,35 +3032,41 @@
 
     function applyVisualSelection(animateFluid = false) {
       const pair = pairs[currentIndex];
-      cardA.classList.remove('is-black', 'is-white');
-      cardB.classList.remove('is-black', 'is-white');
-
       const aIsBlack = selection === 'A_BLACK';
 
-      if (aIsBlack) {
-        cardA.classList.add('is-black');
-        cardB.classList.add('is-white');
-        badgeTextA.textContent = "Black";
-        badgeTextB.textContent = "White";
-        packTagA.textContent = "Black Packaging";
-        packTagB.textContent = "White Packaging";
-        setProductImage(imgA, placeholderA, stageA, pair.productA.blackImage || pair.productA.whiteImage, `${pair.productA.name} Black`);
-        setProductImage(imgB, placeholderB, stageB, pair.productB.whiteImage || pair.productB.blackImage, `${pair.productB.name} White`);
-      } else {
-        cardA.classList.add('is-white');
-        cardB.classList.add('is-black');
-        badgeTextA.textContent = "White";
-        badgeTextB.textContent = "Black";
-        packTagA.textContent = "White Packaging";
-        packTagB.textContent = "Black Packaging";
-        setProductImage(imgA, placeholderA, stageA, pair.productA.whiteImage || pair.productA.blackImage, `${pair.productA.name} White`);
-        setProductImage(imgB, placeholderB, stageB, pair.productB.blackImage || pair.productB.whiteImage, `${pair.productB.name} Black`);
-      }
+      const nameA = pair.productA.name;
+      const nameB = pair.productB.name;
+
+      const imgUrlA = aIsBlack
+        ? (pair.productA.blackImage || pair.productA.whiteImage)
+        : (pair.productA.whiteImage || pair.productA.blackImage);
+      const imgUrlB = aIsBlack
+        ? (pair.productB.whiteImage || pair.productB.blackImage)
+        : (pair.productB.blackImage || pair.productB.whiteImage);
+
+      const altA = `${nameA} ${aIsBlack ? 'Black' : 'White'}`;
+      const altB = `${nameB} ${aIsBlack ? 'White' : 'Black'}`;
+
+      cardA.classList.toggle('is-black', aIsBlack);
+      cardA.classList.toggle('is-white', !aIsBlack);
+      cardB.classList.toggle('is-black', !aIsBlack);
+      cardB.classList.toggle('is-white', aIsBlack);
 
       if (animateFluid) {
-        const firstA = Math.random() < 0.5;
-        playFluidInvertAnimation(cardA, rippleA, veilA, stageGlowA, imgWrapA, aIsBlack, firstA ? 0 : 35);
-        playFluidInvertAnimation(cardB, rippleB, veilB, stageGlowB, imgWrapB, !aIsBlack, firstA ? 35 : 0);
+        const swapRect = swapBtn.getBoundingClientRect();
+        const swapCenter = {
+          x: swapRect.left + swapRect.width / 2,
+          y: swapRect.top + swapRect.height / 2
+        };
+
+        launchFullCardRipple(stateA, nameA, aIsBlack, imgUrlA, altA, swapCenter);
+        launchFullCardRipple(stateB, nameB, !aIsBlack, imgUrlB, altB, swapCenter);
+      } else {
+        resetCardWaves(stateA);
+        resetCardWaves(stateB);
+
+        populateCardFace(stateA.baseRefs, stateA.indexLabel, nameA, aIsBlack, imgUrlA, altA);
+        populateCardFace(stateB.baseRefs, stateB.indexLabel, nameB, !aIsBlack, imgUrlB, altB);
       }
 
       confirmBtn.disabled = hasConfirmed;
@@ -2880,9 +3086,6 @@
 
         roundPill.textContent = `${pad2(currentIndex + 1)} / ${pad2(pairs.length)}`;
         progressFill.style.width = `${(currentIndex / pairs.length) * 100}%`;
-
-        nameA.textContent = pair.productA.name;
-        nameB.textContent = pair.productB.name;
 
         barAgree.style.width = '0%';
         barAgree.textContent = '';
@@ -3221,7 +3424,8 @@
       const W = 1080;
       const rowH = 96;
       const maxRows = Math.min(sessionResults.length, 12);
-      const H = 640 + maxRows * rowH + 170;
+      const hasOverflowRows = sessionResults.length > maxRows;
+      const H = (hasOverflowRows ? 654 : 620) + maxRows * rowH;
 
       canvas.width = W;
       canvas.height = H;
