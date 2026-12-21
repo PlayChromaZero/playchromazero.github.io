@@ -3407,7 +3407,7 @@
       }
 
       .stats-progress-meta {
-        align-items: flex-end;
+        align-items: center;
         font-size: 0.68rem;
         margin-bottom: 5px;
       }
@@ -3417,14 +3417,9 @@
       }
 
       .world-progress-label {
-        display: inline-flex;
-        flex-direction: column;
-        align-items: flex-end;
-        text-align: right;
-        line-height: 1.12;
-        gap: 1px;
-        flex-shrink: 0;
-      }
+		  white-space: nowrap;
+		  flex-shrink: 0;
+		}
 
       .stats-progress-bar {
         height: 8px;
@@ -4342,7 +4337,7 @@
             <div class="stats-progress-wrap">
               <div class="stats-progress-meta">
                 <span>Your Progress</span>
-                <span id="world-progress-label" class="world-progress-label"><span class="world-progress-ratio">0 / 0</span> <span class="world-progress-unit">voted</span></span>
+                <span id="world-progress-label" class="world-progress-label">0 / 0</span>
               </div>
               <div class="stats-progress-bar">
                 <div id="world-progress-fill" class="stats-progress-fill"></div>
@@ -7151,8 +7146,7 @@
       document.getElementById('world-total-votes').textContent = formatCompactCount(totalGlobalVotes);
       document.getElementById('world-pairs-count').textContent =
         `Across ${totalPairs} ${totalPairs === 1 ? 'pair' : 'pairs'}`;
-      document.getElementById('world-progress-label').innerHTML =
-        `<span class="world-progress-ratio">${votedCount} / ${totalPairs}</span> <span class="world-progress-unit">voted</span>`;
+      document.getElementById('world-progress-label').textContent = `${votedCount} / ${totalPairs}`;
       document.getElementById('world-progress-fill').style.width = `${progressPct}%`;
       document.getElementById('world-progress-sub').textContent = totalPairs === 0
         ? 'No pairs available'
