@@ -1182,11 +1182,12 @@
       }
     }
 
-    .btn-secondary:active:not(:disabled) {
+    .btn-secondary:active:not(:disabled),
+    .btn-secondary.is-key-active:not(:disabled) {
       background: var(--black);
       color: var(--white);
-      transform: translate(2px, 2px);
-      box-shadow: 2px 2px 0 var(--black);
+      transform: translate(4px, 4px);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.3);
     }
 
     .helper-hint {
@@ -2624,6 +2625,16 @@
       background: #fafafa;
     }
 
+    .info-download-btn {
+      width: 100%;
+      min-width: 0;
+      margin-top: 14px;
+      height: 46px;
+      padding: 0 20px;
+      font-size: 0.8rem;
+      letter-spacing: 0.055em;
+    }
+
     .suggest-box-title {
       font-size: 0.96rem;
       font-weight: 700;
@@ -3700,11 +3711,12 @@
       <li><strong>Creator / Studio:</strong> Fillabrona</li>
       <li><strong>Portfolio:</strong> <a href="https://fillabrona.github.io">https://fillabrona.github.io</a></li>
       <li><strong>Official Game URL:</strong> <a href="https://playchromazero.github.io">https://playchromazero.github.io</a></li>
+      <li><strong>Android APK Download:</strong> <a href="https://www.dropbox.com/scl/fi/gy2wz6s9fh50nn7si9okk/ChromaZero.apk?rlkey=taetpzt3qn2r0wzj8uv3q5bft&amp;st=7s6duxvo&amp;dl=1">Download ChromaZero.apk</a></li>
       <li><strong>Social Preview Images:</strong> <code>og-image.png</code> (1200&times;630), <code>og-square.png</code> (1200&times;1200), <code>twitter-card.png</code>.</li>
       <li><strong>Genre:</strong> Interactive Poll, Social Consensus Game, Design Instinct Quiz</li>
       <li><strong>Core Prompt:</strong> "If these 2 products were to have packaging, what color would it be?"</li>
     </ul>
-
+	
     <h2>2. UI Design, Layout, Visuals &amp; Audio</h2>
     <ul>
       <li><strong>Theme &amp; Aesthetic:</strong> Strict monochrome Black (<code>#000000</code>) and White (<code>#ffffff</code>) cards over a frosted matte background (<code>#ececec</code>) with animated floating liquid blobs, crisp <code>2px</code> borders, hard offset drop shadows, and the <strong>Space Grotesk</strong> font.</li>
@@ -3843,7 +3855,7 @@
       </li>
       <li><strong>About ChromaZero &amp; Suggest a Pair Modal:</strong>
         <ul>
-          <li>Explains the premise, shows desktop keyboard shortcuts, and embeds the <strong>Suggest a Pair</strong> form (<code>Product 01</code> VS <code>Product 02</code>, max 48 characters each).</li>
+          <li>Explains the premise, shows desktop keyboard shortcuts, embeds the <strong>Suggest a Pair</strong> form (<code>Product 01</code> VS <code>Product 02</code>, max 48 characters each), and provides a direct <strong>Download Android APK</strong> button.</li>
           <li>Submitting valid inputs triggers a smooth height-morphing transition to a checkmark confirmation screen (<em>"Thank you for your suggestion, much appreciated."</em>), plays a celebration sound, launches a monochrome Lottie confetti burst, and offers <strong>Suggest Another</strong> or <strong>Done</strong> buttons.</li>
         </ul>
       </li>
@@ -3870,6 +3882,8 @@
       A: You can replay all pairs as many times as you like in a newly shuffled order, and you will see updated global percentages after each round, but your device tracks voted pair IDs (<code>cz_voted_pairs_v1</code>) so your vote isn't counted twice in the global totals.</li>
       <li><strong>Q: Can I submit my own product pair ideas?</strong><br>
       A: Yes. Open the Info/Guide modal (<code>G</code> key or the <code>i</code> button) and use the "Suggest a Pair" form to send two companion products to the review queue.</li>
+      <li><strong>Q: Is ChromaZero available as an Android app?</strong><br>
+      A: Yes. You can download the official <code>ChromaZero.apk</code> directly from the smartphone download button in the top controls bar, inside the About modal, or on Fillabrona's portfolio.</li>
     </ul>
 
     <h2>9. Copyright &amp; Attribution</h2>
@@ -4472,6 +4486,15 @@
             </div>
           </div>
         </div>
+
+        <button id="info-download-apk-btn" class="btn-secondary info-download-btn" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download Android APK</span>
+        </button>
       </div>
     </div>
   </div>
@@ -4559,6 +4582,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const CANONICAL_URL = 'https://playchromazero.github.io/';
+    const CHROMAZERO_APK_URL = 'https://www.dropbox.com/scl/fi/gy2wz6s9fh50nn7si9okk/ChromaZero.apk?rlkey=taetpzt3qn2r0wzj8uv3q5bft&st=7s6duxvo&dl=1';
 
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
       document.addEventListener(evt, (e) => {
@@ -8895,6 +8919,19 @@
         activeModalTrigger = null;
       }
     }
+
+    function triggerApkDownload() {
+      playClickSound();
+      showToast('Downloading ChromaZero.apk...');
+      const a = document.createElement('a');
+      a.href = CHROMAZERO_APK_URL;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    document.getElementById('info-download-apk-btn')?.addEventListener('click', triggerApkDownload);
 
     infoBtn.addEventListener('click', (e) => {
       playClickSound();
