@@ -1968,7 +1968,6 @@
       opacity: 0;
       transform-origin: center center;
       transform: scale(0.9);
-      will-change: transform, opacity;
       transition:
         transform 0.16s cubic-bezier(0.4, 0, 1, 1),
         opacity 0.14s ease-out;
@@ -2058,7 +2057,7 @@
 
     .modal-backdrop.is-open .modal-card {
       opacity: 1;
-      transform: scale(1);
+      transform: none;
       transition:
         transform 0.32s cubic-bezier(0.2, 1.12, 0.32, 1),
         opacity 0.2s ease-out;
@@ -3104,6 +3103,7 @@
       width: 100%;
       height: auto;
       display: block;
+      image-rendering: -webkit-optimize-contrast;
     }
 
     .share-btn-grid {
@@ -4928,7 +4928,7 @@
       getFirestore, collection, getDocs, doc, updateDoc, addDoc, increment, serverTimestamp, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    const CANONICAL_URL = 'https://playchromazero.github.io/';
+    const CANONICAL_URL = 'https://playchromazero.github.io';
     const CHROMAZERO_APK_URL = 'https://www.dropbox.com/scl/fi/gy2wz6s9fh50nn7si9okk/ChromaZero.apk?rlkey=taetpzt3qn2r0wzj8uv3q5bft&st=7s6duxvo&dl=1';
 
     ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
@@ -8549,7 +8549,7 @@
         const img = await loadCorsSafeImage(url);
         if (!img) return null;
         try {
-          return { kind: 'canvas', source: renderProcessedImageToCanvas(img, product, isBlackBg, usedSide, 128), product, isBlackBg };
+          return { kind: 'canvas', source: renderProcessedImageToCanvas(img, product, isBlackBg, usedSide, 256), product, isBlackBg };
         } catch (_) {
           return null;
         }
@@ -8558,8 +8558,7 @@
         const txt = (product?.iconText || '').trim() || (product?.name || '').trim().slice(0, 2);
         return txt ? { kind: 'text', text: txt.toUpperCase(), inkHex, product, isBlackBg } : null;
       }
-      const svg = buildIconSvg(product?.iconPath, product?.iconMode || 'fill', product?.iconViewBox, inkHex, 96, null);
-      if (!svg) return null;
+      const svg = buildIconSvg(product?.iconPath, product?.iconMode || 'fill', product?.iconViewBox, inkHex, 192, null);
       const img = await new Promise((resolve) => {
         const i = new Image();
         i.onload = () => resolve(i);
@@ -8853,27 +8852,33 @@
         await document.fonts.ready;
       }
 
-      const canvas = document.getElementById('share-canvas');
       const W = 1080;
       const rowH = 76;
       const maxRows = Math.min(sessionResults.length, 12);
       const hasOverflowRows = sessionResults.length > maxRows;
       const H = (hasOverflowRows ? 646 : 616) + maxRows * rowH;
 
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext('2d');
+      const visibleRows = sessionResults.slice(0, maxRows);
+      const rowIcons = await Promise.all(
+        visibleRows.map(async (r) => ({
+          imgA: await prepareProductIconForCanvas(r.productAData, r.prodAColor === 'Black'),
+          imgB: await prepareProductIconForCanvas(r.productBData, r.prodBColor === 'Black')
+        }))
+      );
+
+      const renderCardTo = (targetCanvas, scale) => {
+      targetCanvas.width = Math.round(W * scale);
+      targetCanvas.height = Math.round(H * scale);
+      const ctx = targetCanvas.getContext('2d');
+      ctx.setTransform(targetCanvas.width / W, 0, 0, targetCanvas.height / H, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       ctx.fillStyle = '#F4F4F4';
       ctx.fillRect(0, 0, W, H);
 
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 10;
-      drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 32);
-      ctx.stroke();
-
       ctx.save();
-      drawRoundedRect(ctx, 24, 24, W - 48, 368, 28);
+      drawRoundedRect(ctx, 24, 24, W - 48, 368, 30);
       ctx.clip();
       ctx.fillStyle = '#000000';
       ctx.fillRect(24, 24, W - 48, 368);
@@ -8988,14 +8993,6 @@
       ctx.fillStyle = '#000000';
       ctx.font = 'bold 25px "Space Grotesk", sans-serif';
       ctx.fillText('My Packaging Choices', 76, 446);
-
-      const visibleRows = sessionResults.slice(0, maxRows);
-      const rowIcons = await Promise.all(
-        visibleRows.map(async (r) => ({
-          imgA: await prepareProductIconForCanvas(r.productAData, r.prodAColor === 'Black'),
-          imgB: await prepareProductIconForCanvas(r.productBData, r.prodBColor === 'Black')
-        }))
-      );
 
       let y = 476;
       visibleRows.forEach((r, idx) => {
@@ -9152,9 +9149,31 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.fillText(`Try it yourself: ${CANONICAL_URL.replace(/\/$/, '')}`, 76, footY + 74);
 
+      ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 10;
+        drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 32);
+        ctx.stroke();
+      };
+
+      const canvas = document.getElementById('share-canvas');
+      renderCardTo(canvas, 2);
       generatedDataUrl = canvas.toDataURL('image/png');
       generatedBlob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      document.getElementById('share-preview-img').src = generatedDataUrl;
+
+      const previewBox = document.querySelector('#share-modal .share-preview-box');
+      const previewImg = document.getElementById('share-preview-img');
+      const previewCssW = (previewBox && previewBox.clientWidth > 0)
+        ? previewBox.clientWidth
+        : Math.min(484, Math.max(260, window.innerWidth - 84));
+      const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+      const previewScale = Math.min(2.5, (previewCssW * dpr) / W);
+
+      const previewCanvas = document.createElement('canvas');
+      renderCardTo(previewCanvas, previewScale);
+      previewImg.src = previewCanvas.toDataURL('image/png');
+      if (typeof previewImg.decode === 'function') {
+        try { await previewImg.decode(); } catch (_) {}
+      }
       openModal(document.getElementById('share-modal'), document.getElementById('share-image-btn'));
     }
 
