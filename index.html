@@ -6413,9 +6413,26 @@
       applyOpticalImageSize(nextImg, entry.img, displayUrl, unified.fillRatio, measureStage, unified.aspect);
       nextImg.src = displayUrl;
 
-      const decodeReady = typeof nextImg.decode === 'function'
-        ? nextImg.decode().catch(() => {})
-        : Promise.resolve();
+      const isReady = () => nextImg.complete && (nextImg.naturalWidth > 0 || isSvgSource(displayUrl));
+
+      const decodeReady = new Promise((resolve) => {
+        const finish = () => resolve(isReady());
+        if (typeof nextImg.decode === 'function') {
+          nextImg.decode().then(finish).catch(() => {
+            if (nextImg.complete) {
+              finish();
+            } else {
+              nextImg.onload = finish;
+              nextImg.onerror = () => resolve(false);
+            }
+          });
+        } else if (nextImg.complete) {
+          finish();
+        } else {
+          nextImg.onload = finish;
+          nextImg.onerror = () => resolve(false);
+        }
+      });
 
       return { nextImg, decodeReady };
     }
@@ -6429,42 +6446,33 @@
       const token = (refs.imgToken || 0) + 1;
       refs.imgToken = token;
 
-      if (!cleanUrl) {
-        stageEl.classList.remove('is-img-loading');
+      const clearActiveImg = () => {
         refs.img.classList.add('hidden');
         if (frameEl) frameEl.classList.add('hidden');
         refs.img.removeAttribute('src');
+        refs.img.dataset.targetUrl = '';
         refs.img.dataset.renderedUrl = '';
         refs.img._optMeta = null;
-        placeholderEl.classList.remove('hidden');
-        return Promise.resolve();
-      }
+      };
 
-      const cached = imageCache.get(cleanUrl);
-      if (cached && cached.status === 'loaded') {
-        const displayUrl = cached.croppedUrl || cleanUrl;
+      const showPlaceholder = () => {
         stageEl.classList.remove('is-img-loading');
+        clearActiveImg();
+        placeholderEl.classList.remove('hidden');
+      };
 
-        if (
-          refs.img.dataset.renderedUrl === displayUrl &&
-          refs.img.complete &&
-          refs.img.naturalWidth > 0
-        ) {
-          const unified = getUnifiedProductMetrics(cached, siblingUrl);
-          applyOpticalImageSize(refs.img, cached.img, displayUrl, unified.fillRatio, measureStage, unified.aspect);
-          refs.img.alt = altText;
-          refs.img.classList.remove('hidden');
-          if (frameEl) frameEl.classList.remove('hidden');
-          placeholderEl.classList.add('hidden');
-          return Promise.resolve();
-        }
-
+      const mountEntry = (entry) => {
+        const displayUrl = entry.croppedUrl || cleanUrl;
         const { nextImg, decodeReady } = buildDecodedProductImg(
-          cached, displayUrl, cleanUrl, altText, measureStage, siblingUrl
+          entry, displayUrl, cleanUrl, altText, measureStage, siblingUrl
         );
-
-        return decodeReady.then(() => {
+        return decodeReady.then((ok) => {
           if (refs.imgToken !== token) return;
+          if (!ok) {
+            showPlaceholder();
+            return;
+          }
+          stageEl.classList.remove('is-img-loading');
           if (refs.img.parentNode) {
             refs.img.replaceWith(nextImg);
           } else if (frameEl) {
@@ -6474,55 +6482,54 @@
           if (frameEl) frameEl.classList.remove('hidden');
           placeholderEl.classList.add('hidden');
         });
-      }
+      };
 
-      if (cached && cached.status === 'error') {
-        stageEl.classList.remove('is-img-loading');
-        refs.img.classList.add('hidden');
-        if (frameEl) frameEl.classList.add('hidden');
-        refs.img.removeAttribute('src');
-        refs.img.dataset.renderedUrl = '';
-        refs.img._optMeta = null;
-        placeholderEl.classList.remove('hidden');
+      if (!cleanUrl) {
+        showPlaceholder();
         return Promise.resolve();
       }
 
-      stageEl.classList.add('is-img-loading');
-      refs.img.classList.add('hidden');
-      if (frameEl) frameEl.classList.add('hidden');
-      placeholderEl.classList.add('hidden');
+      const cached = imageCache.get(cleanUrl);
+      if (cached && cached.status === 'error') {
+        showPlaceholder();
+        return Promise.resolve();
+      }
 
-      preloadImage(cleanUrl).then((entry) => {
+      if (cached && cached.status === 'loaded') {
+        const displayUrl = cached.croppedUrl || cleanUrl;
+
+        if (
+          refs.img.dataset.renderedUrl === displayUrl &&
+          refs.img.complete &&
+          refs.img.naturalWidth > 0
+        ) {
+          stageEl.classList.remove('is-img-loading');
+          const unified = getUnifiedProductMetrics(cached, siblingUrl);
+          applyOpticalImageSize(refs.img, cached.img, displayUrl, unified.fillRatio, measureStage, unified.aspect);
+          refs.img.alt = altText;
+          refs.img.classList.remove('hidden');
+          if (frameEl) frameEl.classList.remove('hidden');
+          placeholderEl.classList.add('hidden');
+          return Promise.resolve();
+        }
+
+        clearActiveImg();
+        placeholderEl.classList.add('hidden');
+        stageEl.classList.add('is-img-loading');
+        return mountEntry(cached);
+      }
+
+      clearActiveImg();
+      placeholderEl.classList.add('hidden');
+      stageEl.classList.add('is-img-loading');
+
+      return preloadImage(cleanUrl).then((entry) => {
         if (refs.imgToken !== token) return;
         if (entry && entry.status === 'loaded') {
-          const displayUrl = entry.croppedUrl || cleanUrl;
-          const { nextImg, decodeReady } = buildDecodedProductImg(
-            entry, displayUrl, cleanUrl, altText, measureStage, siblingUrl
-          );
-          decodeReady.then(() => {
-            if (refs.imgToken !== token) return;
-            stageEl.classList.remove('is-img-loading');
-            if (refs.img.parentNode) {
-              refs.img.replaceWith(nextImg);
-            } else if (frameEl) {
-              frameEl.appendChild(nextImg);
-            }
-            refs.img = nextImg;
-            if (frameEl) frameEl.classList.remove('hidden');
-            placeholderEl.classList.add('hidden');
-          });
-        } else {
-          stageEl.classList.remove('is-img-loading');
-          refs.img.classList.add('hidden');
-          if (frameEl) frameEl.classList.add('hidden');
-          refs.img.removeAttribute('src');
-          refs.img.dataset.renderedUrl = '';
-          refs.img._optMeta = null;
-          placeholderEl.classList.remove('hidden');
+          return mountEntry(entry);
         }
+        showPlaceholder();
       });
-
-      return Promise.resolve();
     }
 
     function populateCardFace(refs, indexLabel, productName, isBlack, imgUrl, imgAlt, metricsStageEl = null, siblingUrl = '') {
@@ -6585,6 +6592,7 @@
       cs.baseFace.classList.remove('is-wave-layer');
       cs.baseFace.style.webkitMaskImage = 'none';
       cs.baseFace.style.maskImage = 'none';
+      cs.baseFace.style.display = '';
       cs.baseFace.style.visibility = '';
     }
 
@@ -6650,7 +6658,7 @@
       const startMask = buildSoftRadialMask(ox, oy, startOuter - feather, feather);
       waveFace.style.webkitMaskImage = startMask;
       waveFace.style.maskImage = startMask;
-      waveFace.style.visibility = 'hidden';
+      waveFace.style.display = 'none';
       cs.waveHost.appendChild(waveFace);
 
       const waveRecord = {
@@ -6745,8 +6753,8 @@
 
         if (onStartSync) onStartSync();
 
-        prepA.waveRecord.el.style.visibility = '';
-        prepB.waveRecord.el.style.visibility = '';
+        prepA.waveRecord.el.style.display = '';
+        prepB.waveRecord.el.style.display = '';
 
         prepA.triggerNudge();
         prepB.triggerNudge();
