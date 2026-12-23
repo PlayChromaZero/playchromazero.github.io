@@ -1673,28 +1673,53 @@
       border: 2px solid var(--black);
       border-radius: var(--radius-md);
       background: var(--white);
-      padding: 14px 18px;
+      padding: 14px 16px;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 216px;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
       box-shadow: 4px 4px 0 var(--black);
       animation: fadeSlideUp 0.4s var(--ease) both;
     }
 
-    .sum-right {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+    .sum-matchup {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 0;
       min-width: 0;
     }
 
     .sum-item {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
+      min-height: 52px;
+      padding: 8px 12px;
+      background: var(--white);
+      border: 2px solid var(--black);
+    }
+
+    .sum-item:first-child {
+      border-right: none;
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    }
+
+    .sum-item.is-right {
+      justify-content: flex-end;
+      text-align: right;
+      border-left: none;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .sum-item-text {
+      min-width: 0;
+    }
+
+    .summary-row .sum-swatch {
+      width: 32px;
+      height: 32px;
     }
 
     .sum-swatch {
@@ -1737,67 +1762,115 @@
 
     .sum-name {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sum-color-txt {
-      font-size: 0.74rem;
-      opacity: 0.65;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .sum-vs {
-      font-size: 0.74rem;
-      font-weight: 700;
-      opacity: 0.45;
-    }
-
-    .sum-pct {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .sum-pct-top {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .sum-pct-num {
-      font-size: 1.04rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sum-pct-tag {
-      font-size: 0.68rem;
-      font-weight: 700;
+      font-size: 0.65rem;
+      font-weight: 600;
+      opacity: 0.58;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 2px 8px;
-      border: 1px solid var(--black);
-      border-radius: 5px;
-      display: inline-block;
+      line-height: 1.1;
       margin-top: 3px;
     }
 
-    .sum-pct-tag.is-maj {
+    .sum-vs {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      border: 2px solid var(--black);
       background: var(--black);
       color: var(--white);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      flex-shrink: 0;
     }
 
-    .sum-pct-tag.is-split {
-      background: var(--matte-bg);
+    .sum-pct {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .sum-meter {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      overflow: hidden;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sum-meter::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 2px solid var(--black);
+      border-radius: inherit;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .sum-meter-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 10px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .sum-meter-layer.is-base {
+      background: var(--white);
       color: var(--black);
-      border-style: dashed;
+      z-index: 1;
+    }
+
+    .sum-meter-layer.is-fill {
+      background: var(--black);
+      color: var(--white);
+      z-index: 2;
+      -webkit-clip-path: inset(0 calc(100% - var(--meter-pct, 0%)) 0 0);
+      clip-path: inset(0 calc(100% - var(--meter-pct, 0%)) 0 0);
+      will-change: clip-path;
+    }
+
+    .sum-meter-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .sum-meter-num {
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
     }
 
     .sum-instinct {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      opacity: 0.62;
-      margin-top: 4px;
+      opacity: 0.6;
+      line-height: 1.1;
+      text-align: left;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -2819,6 +2892,8 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.04em;
+      min-width: 3.6ch;
+      text-align: right;
       flex-shrink: 0;
     }
 
@@ -3344,42 +3419,16 @@
 
       .summary-row {
         grid-template-columns: 1fr;
-        gap: 10px;
-      }
-
-      .sum-right {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-
-      .sum-vs {
-        display: none;
+        gap: 12px;
       }
 
       .sum-pct {
-        text-align: left;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        flex-wrap: wrap;
-        padding-top: 8px;
-        border-top: 1px dashed rgba(0,0,0,0.18);
-      }
-
-      .sum-pct-top {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .sum-pct-tag {
-        margin-top: 0;
+        border-left: none;
+        padding-left: 0;
       }
 
       .sum-instinct {
-        margin-top: 0;
+        text-align: center;
       }
 
       #stats-modal .modal-card {
@@ -3833,6 +3882,54 @@
 
       .share-btn-grid {
         grid-template-columns: 1fr;
+      }
+
+      .summary-row {
+        padding: 13px;
+      }
+
+      .sum-matchup {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .sum-item {
+        min-height: 52px;
+        padding: 10px 12px;
+      }
+
+      .sum-item:first-child {
+        border-right: 2px solid var(--black);
+        border-bottom: none;
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      }
+
+      .sum-item.is-right {
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        text-align: left;
+        border-left: 2px solid var(--black);
+        border-top: none;
+        border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+      }
+
+      .summary-row .sum-swatch {
+        width: 34px;
+        height: 34px;
+      }
+
+      .sum-name {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        overflow-wrap: break-word;
+      }
+
+      .sum-vs {
+        width: 100%;
+        height: 24px;
+        font-size: 0.66rem;
+        letter-spacing: 0.12em;
       }
 
       .stats-grid {
@@ -5741,7 +5838,10 @@
       statInvertsTotal.textContent = '0 Inverts';
       statTrustNote.textContent = '0% Kept Without Inverting';
       avgNote.textContent = `Avg. Match: 0%`;
-      summaryTargets.forEach(({ el }) => { el.textContent = '0%'; });
+      summaryTargets.forEach(({ numEls, meterEl }) => {
+        numEls.forEach((el) => { el.textContent = '0%'; });
+        if (meterEl) meterEl.style.setProperty('--meter-pct', '0%');
+      });
 
       const duration = 1450;
       const startTime = performance.now();
@@ -5793,8 +5893,11 @@
         statTrustNote.textContent = `${curTrustPct}% Kept Without Inverting`;
         avgNote.textContent = `Avg. Match: ${curAvg}%`;
 
-        summaryTargets.forEach(({ el, target }) => {
-          el.textContent = `${Math.round(target * eased)}%`;
+        summaryTargets.forEach(({ numEls, meterEl, target }) => {
+          const cur = target * eased;
+          const pctTxt = `${Math.round(cur)}%`;
+          numEls.forEach((el) => { el.textContent = pctTxt; });
+          if (meterEl) meterEl.style.setProperty('--meter-pct', `${cur.toFixed(2)}%`);
         });
 
         if (rawT < 1) {
@@ -5825,8 +5928,10 @@
           statInvertsTotal.textContent = `${totalInverts} ${totalInverts === 1 ? 'Invert' : 'Inverts'}`;
           statTrustNote.textContent = `${firstLookPct}% Kept Without Inverting`;
           avgNote.textContent = `Avg. Match: ${avgAgreement}%`;
-          summaryTargets.forEach(({ el, target }) => {
-            el.textContent = `${target}%`;
+          summaryTargets.forEach(({ numEls, meterEl, target }) => {
+            const pctTxt = `${target}%`;
+            numEls.forEach((el) => { el.textContent = pctTxt; });
+            if (meterEl) meterEl.style.setProperty('--meter-pct', pctTxt);
           });
           endAnimFrame = null;
         }
@@ -8624,7 +8729,7 @@
       sessionResults.forEach((r, idx) => {
         const aIsBlk = r.prodAColor === 'Black';
         const bIsBlk = r.prodBColor === 'Black';
-        const tagClass = r.isMajority ? 'is-maj' : (r.isTie ? 'is-split' : '');
+        const tagClass = r.isMajority ? 'is-maj' : (r.isTie ? 'is-split' : 'is-min');
         const tagLabel = r.isMajority ? 'Majority' : (r.isTie ? 'Split' : 'Minority');
         const row = document.createElement('div');
         row.className = 'summary-row';
@@ -8633,39 +8738,49 @@
         const renderSwatches = () => {
           const swA = row.querySelector('[data-sw="a"]');
           const swB = row.querySelector('[data-sw="b"]');
-          if (swA) swA.innerHTML = buildProductIconMarkup(r.productAData, aIsBlk, 18, renderSwatches) || r.prodAColor[0];
-          if (swB) swB.innerHTML = buildProductIconMarkup(r.productBData, bIsBlk, 18, renderSwatches) || r.prodBColor[0];
+          if (swA) swA.innerHTML = buildProductIconMarkup(r.productAData, aIsBlk, 20, renderSwatches) || r.prodAColor[0];
+          if (swB) swB.innerHTML = buildProductIconMarkup(r.productBData, bIsBlk, 20, renderSwatches) || r.prodBColor[0];
         };
 
         row.innerHTML = `
-          <div class="sum-item">
-            <div data-sw="a" class="sum-swatch ${aIsBlk ? 'is-black' : 'is-white'}"></div>
-            <div>
-              <div class="sum-name">${escapeHtml(r.productA)}</div>
-              <div class="sum-color-txt">${r.prodAColor} Packaging</div>
+          <div class="sum-matchup">
+            <div class="sum-item">
+              <div data-sw="a" class="sum-swatch ${aIsBlk ? 'is-black' : 'is-white'}"></div>
+              <div class="sum-item-text">
+                <div class="sum-name">${escapeHtml(r.productA)}</div>
+                <div class="sum-color-txt">${r.prodAColor}</div>
+              </div>
+            </div>
+            <div class="sum-vs" aria-hidden="true">VS</div>
+            <div class="sum-item is-right">
+              <div class="sum-item-text">
+                <div class="sum-name">${escapeHtml(r.productB)}</div>
+                <div class="sum-color-txt">${r.prodBColor}</div>
+              </div>
+              <div data-sw="b" class="sum-swatch ${bIsBlk ? 'is-black' : 'is-white'}"></div>
             </div>
           </div>
-          <div class="sum-vs">VS</div>
-          <div class="sum-right">
-            <div class="sum-item">
-              <div data-sw="b" class="sum-swatch ${bIsBlk ? 'is-black' : 'is-white'}"></div>
-              <div>
-                <div class="sum-name">${escapeHtml(r.productB)}</div>
-                <div class="sum-color-txt">${r.prodBColor} Packaging</div>
+          <div class="sum-pct">
+            <div class="sum-meter ${tagClass}" style="--meter-pct: 0%;">
+              <div class="sum-meter-layer is-base">
+                <span class="sum-meter-tag">${tagLabel}</span>
+                <span class="sum-meter-num">0%</span>
+              </div>
+              <div class="sum-meter-layer is-fill" aria-hidden="true">
+                <span class="sum-meter-tag">${tagLabel}</span>
+                <span class="sum-meter-num">0%</span>
               </div>
             </div>
-            <div class="sum-pct">
-              <div class="sum-pct-top">
-                <div class="sum-pct-num">0%</div>
-                <div class="sum-pct-tag ${tagClass}">${tagLabel}</div>
-              </div>
-              <div class="sum-instinct">${formatRoundInstinct(r)}</div>
-            </div>
+            <div class="sum-instinct">${formatRoundInstinct(r)}</div>
           </div>
         `;
         listEl.appendChild(row);
         renderSwatches();
-        summaryTargets.push({ el: row.querySelector('.sum-pct-num'), target: r.agreePct });
+        summaryTargets.push({
+          numEls: Array.from(row.querySelectorAll('.sum-meter-num')),
+          meterEl: row.querySelector('.sum-meter'),
+          target: r.agreePct
+        });
       });
 
       animateEndScreenStats({
@@ -8740,10 +8855,10 @@
 
       const canvas = document.getElementById('share-canvas');
       const W = 1080;
-      const rowH = 96;
+      const rowH = 76;
       const maxRows = Math.min(sessionResults.length, 12);
       const hasOverflowRows = sessionResults.length > maxRows;
-      const H = (hasOverflowRows ? 654 : 620) + maxRows * rowH;
+      const H = (hasOverflowRows ? 646 : 616) + maxRows * rowH;
 
       canvas.width = W;
       canvas.height = H;
@@ -8882,61 +8997,130 @@
         }))
       );
 
-      let y = 478;
+      let y = 476;
       visibleRows.forEach((r, idx) => {
         const icons = rowIcons[idx];
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2.5;
+
+        const bw = 260;
+        const bx = W - 76 - bw;
+
+        const matchX = 76;
+        const matchY = y;
+        const matchH = 58;
+        const matchW = bx - 20 - matchX;
+        const vsW = 42;
+        const sideW = (matchW - vsW) / 2;
+
+        ctx.save();
+        drawRoundedRect(ctx, matchX, matchY, matchW, matchH, 10);
+        ctx.clip();
         ctx.fillStyle = '#FFFFFF';
-        drawRoundedRect(ctx, 76, y, W - 152, 78, 16);
-        ctx.fill();
+        ctx.fillRect(matchX, matchY, matchW, matchH);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(matchX + sideW, matchY, vsW, matchH);
+        ctx.restore();
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, matchX, matchY, matchW, matchH, 10);
         ctx.stroke();
 
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('VS', matchX + matchW / 2, matchY + matchH / 2 + 1);
+
+        const swSize = 34;
+        const swY = matchY + (matchH - swSize) / 2;
+
+        const swA = matchX + 12;
         ctx.fillStyle = r.prodAColor === 'Black' ? '#000000' : '#FFFFFF';
-        drawRoundedRect(ctx, 96, y + 21, 36, 36, 8);
+        drawRoundedRect(ctx, swA, swY, swSize, swSize, 8);
         ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#000000';
         ctx.stroke();
         if (icons.imgA) {
-          drawPreparedIconOnSwatch(ctx, icons.imgA, 96, y + 21, 36);
+          drawPreparedIconOnSwatch(ctx, icons.imgA, swA, swY, swSize);
         }
 
+        const textStartA = swA + swSize + 12;
+        const maxNameW = (matchX + sideW - 12) - textStartA;
         ctx.fillStyle = '#000000';
-        ctx.font = 'bold 23px "Space Grotesk", sans-serif';
-        ctx.fillText(truncateTextToWidth(ctx, r.productA, 340), 146, y + 40);
-        ctx.font = '500 16px "Space Grotesk", sans-serif';
-        ctx.fillText(r.prodAColor, 146, y + 61);
-
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.font = 'bold 16px "Space Grotesk", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('VS', W / 2, y + 46);
         ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = 'bold 19px "Space Grotesk", sans-serif';
+        ctx.fillText(truncateTextToWidth(ctx, r.productA, maxNameW), textStartA, matchY + 26);
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.font = '600 11px "Space Grotesk", sans-serif';
+        ctx.fillText(r.prodAColor.toUpperCase(), textStartA, matchY + 44);
 
+        const swB = matchX + matchW - 12 - swSize;
         ctx.fillStyle = r.prodBColor === 'Black' ? '#000000' : '#FFFFFF';
-        drawRoundedRect(ctx, 578, y + 21, 36, 36, 8);
+        drawRoundedRect(ctx, swB, swY, swSize, swSize, 8);
         ctx.fill();
+        ctx.lineWidth = 1.5;
         ctx.strokeStyle = '#000000';
         ctx.stroke();
         if (icons.imgB) {
-          drawPreparedIconOnSwatch(ctx, icons.imgB, 578, y + 21, 36);
+          drawPreparedIconOnSwatch(ctx, icons.imgB, swB, swY, swSize);
         }
 
+        const textEndB = swB - 12;
         ctx.fillStyle = '#000000';
-        ctx.font = 'bold 23px "Space Grotesk", sans-serif';
-        ctx.fillText(truncateTextToWidth(ctx, r.productB, 198), 628, y + 40);
-        ctx.font = '500 16px "Space Grotesk", sans-serif';
-        ctx.fillText(r.prodBColor, 628, y + 61);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = 'bold 19px "Space Grotesk", sans-serif';
+        ctx.fillText(truncateTextToWidth(ctx, r.productB, maxNameW), textEndB, matchY + 26);
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.font = '600 11px "Space Grotesk", sans-serif';
+        ctx.fillText(r.prodBColor.toUpperCase(), textEndB, matchY + 44);
 
-        ctx.fillStyle = r.isMajority ? '#000000' : (r.isTie ? '#E5E5E5' : '#FFFFFF');
-        drawRoundedRect(ctx, W - 238, y + 17, 142, 44, 12);
-        ctx.fill();
+        const by = y + 3;
+        const bh = 30;
+        const fillW = Math.round(((r.isTie ? 50 : r.agreePct) / 100) * bw);
+        const tagText = r.isMajority ? 'MAJORITY' : (r.isTie ? 'SPLIT' : 'MINORITY');
+        const pctText = `${r.agreePct}%`;
+        const bMidY = by + bh / 2 + 1;
+
+        const drawBarLabels = (color) => {
+          ctx.fillStyle = color;
+          ctx.textBaseline = 'middle';
+          ctx.font = 'bold 12px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(tagText, bx + 11, bMidY);
+          ctx.font = 'bold 14px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(pctText, bx + bw - 11, bMidY);
+        };
+
+        ctx.save();
+        drawRoundedRect(ctx, bx, by, bw, bh, 8);
+        ctx.clip();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(bx, by, bw, bh);
+        drawBarLabels('#000000');
+        if (fillW > 0) {
+          ctx.beginPath();
+          ctx.rect(bx, by, fillW, bh);
+          ctx.clip();
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(bx, by, fillW, bh);
+          drawBarLabels('#FFFFFF');
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, bx, by, bw, bh, 8);
         ctx.stroke();
 
-        ctx.fillStyle = r.isMajority ? '#FFFFFF' : '#000000';
-        ctx.font = 'bold 22px "Space Grotesk", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${r.agreePct}%`, W - 167, y + 47);
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.font = '600 12px "Space Grotesk", sans-serif';
         ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillText(formatRoundInstinct(r), bx, y + 51);
 
         y += rowH;
       });
@@ -8947,7 +9131,7 @@
         ctx.font = '600 18px "Space Grotesk", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`+ ${sessionResults.length - maxRows} more pairs`, W / 2, y + 18);
+        ctx.fillText(`+ ${sessionResults.length - maxRows} more pairs`, W / 2, y + 8);
         ctx.restore();
       }
 
@@ -8959,6 +9143,8 @@
       ctx.fillRect(24, footY, W - 48, 98);
       ctx.restore();
 
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 23px "Space Grotesk", sans-serif';
       ctx.fillText('If these 2 products had packaging, what color would it be?', 76, footY + 42);
@@ -9198,21 +9384,107 @@
         }
       }
 
+      let baseDuration = 4100 + (rtt > 150 ? 500 : 0);
+
       if (eff === 'slow-2g' || eff === '2g' || (downlink !== null && downlink < 1.5)) {
-        return { duration: 4200, triggerPct: 18 };
-      }
-      if (eff === '3g' || (downlink !== null && downlink < 4)) {
-        return { duration: 3400, triggerPct: 35 };
-      }
-      if (downlink !== null && downlink < 7.5) {
-        return { duration: 2700, triggerPct: 55 };
+        baseDuration = 5800;
+      } else if (eff === '3g' || (downlink !== null && downlink < 4)) {
+        baseDuration = 5100;
+      } else if (downlink !== null && downlink < 7.5) {
+        baseDuration = 4500;
       }
 
-      const rttPenalty = rtt > 150 ? 15 : (rtt > 100 ? 8 : 0);
-      return {
-        duration: 2200 + (rtt > 150 ? 500 : 0),
-        triggerPct: Math.max(20, 75 - rttPenalty)
-      };
+      const duration = Math.round(baseDuration * (0.86 + Math.random() * 0.34));
+      const triggerPct = 94 + Math.round(Math.random() * 5);
+      return { duration, triggerPct };
+    }
+
+    function buildNaturalDownloadCurve(steps = 320) {
+      const rand = (min, max) => min + Math.random() * (max - min);
+
+      const dipCount = 2 + Math.floor(Math.random() * 3);
+      const dips = [];
+      for (let k = 0; k < dipCount; k++) {
+        const slotStart = 0.14 + (k / dipCount) * 0.74;
+        const slotEnd = 0.14 + ((k + 1) / dipCount) * 0.74;
+        dips.push({
+          center: rand(slotStart + 0.03, slotEnd - 0.03),
+          width: rand(0.032, 0.068),
+          depth: rand(0.76, 0.982)
+        });
+      }
+
+      if (Math.random() < 0.65 && !dips.some((d) => d.center > 0.80)) {
+        dips.push({
+          center: rand(0.84, 0.91),
+          width: rand(0.038, 0.062),
+          depth: rand(0.72, 0.94)
+        });
+      }
+
+      const burstCount = 1 + Math.floor(Math.random() * 2);
+      const bursts = [];
+      for (let k = 0; k < burstCount; k++) {
+        bursts.push({
+          center: rand(0.18, 0.82),
+          width: rand(0.06, 0.12),
+          gain: rand(0.35, 0.95)
+        });
+      }
+
+      const p1 = rand(0, Math.PI * 2);
+      const p2 = rand(0, Math.PI * 2);
+      const p3 = rand(0, Math.PI * 2);
+      const f1 = rand(2.4, 4.2);
+      const f2 = rand(5.2, 8.4);
+      const f3 = rand(9.0, 13.5);
+      const rampWindow = rand(0.08, 0.16);
+      const rampFloor = rand(0.12, 0.30);
+
+      const curve = new Float64Array(steps + 1);
+      let acc = 0;
+
+      for (let i = 1; i <= steps; i++) {
+        const u = i / steps;
+        const ramp = rampFloor + (1 - rampFloor) * Math.sin(Math.min(1, u / rampWindow) * (Math.PI / 2));
+
+        const waveMix =
+          0.26 * Math.sin(u * Math.PI * f1 + p1) +
+          0.16 * Math.sin(u * Math.PI * f2 + p2) +
+          0.09 * Math.sin(u * Math.PI * f3 + p3);
+        let speed = ramp * Math.exp(waveMix);
+
+        for (let b = 0; b < bursts.length; b++) {
+          const br = bursts[b];
+          speed *= 1 + br.gain * Math.exp(-Math.pow((u - br.center) / br.width, 2));
+        }
+
+        for (let d = 0; d < dips.length; d++) {
+          const dp = dips[d];
+          speed *= 1 - dp.depth * Math.exp(-Math.pow((u - dp.center) / dp.width, 2));
+        }
+
+        acc += Math.max(0.008, speed);
+        curve[i] = acc;
+      }
+
+      const total = acc || 1;
+      for (let i = 1; i <= steps; i++) {
+        curve[i] = (curve[i] / total) * 100;
+      }
+      return curve;
+    }
+
+    function evalNaturalDownloadCurve(curve, rawT) {
+      if (rawT <= 0) return 0;
+      if (rawT >= 1) return 100;
+      const maxIdx = curve.length - 1;
+      const pos = rawT * maxIdx;
+      const i = Math.floor(pos);
+      const frac = pos - i;
+      const a = curve[i];
+      const b = curve[Math.min(maxIdx, i + 1)];
+      return a + (b - a) * frac;
     }
 
     function triggerApkDownload() {
@@ -9250,13 +9522,13 @@
       infoDownloadApkBtn.classList.add('is-busy', 'is-downloading');
 
       const { duration, triggerPct } = getApkDownloadTiming();
+      const curve = buildNaturalDownloadCurve();
       const startTime = performance.now();
       let apkTriggered = false;
 
       function stepDownload(now) {
         const rawT = Math.min(1, (now - startTime) / duration);
-        const eased = cubicBezierEase(rawT, 0.32, 0.08, 0.22, 1);
-        const pct = eased * 100;
+        const pct = evalNaturalDownloadCurve(curve, rawT);
 
         if (!apkTriggered && pct >= triggerPct) {
           apkTriggered = true;
@@ -9286,7 +9558,7 @@
               setTimeout(() => setProgress(0), 320);
               isApkDownloading = false;
             }, 2100);
-          }, 180);
+          }, 260);
         }
       }
 
