@@ -1919,7 +1919,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.72);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1928,6 +1928,8 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       transition:
         opacity 0.2s var(--ease-out),
         visibility 0s linear 0.2s;
@@ -1944,7 +1946,7 @@
       visibility: visible;
       pointer-events: auto;
       transition:
-        opacity 0.24s var(--ease),
+        opacity 0.26s var(--ease),
         visibility 0s linear 0s;
     }
 
@@ -1969,14 +1971,6 @@
       transition:
         transform 0.16s cubic-bezier(0.4, 0, 1, 1),
         opacity 0.14s ease-out;
-    }
-
-    .modal-backdrop.is-open .modal-card {
-      opacity: 1;
-      transform: none;
-      transition:
-        transform 0.3s cubic-bezier(0.2, 1.1, 0.32, 1),
-        opacity 0.2s ease-out;
     }
 
     #info-modal .modal-card {
@@ -2059,6 +2053,14 @@
     #stats-modal.is-stats-loading .stats-scroll-area {
       padding-top: 0;
       padding-bottom: 0;
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      opacity: 1;
+      transform: none;
+      transition:
+        transform 0.32s cubic-bezier(0.2, 1.12, 0.32, 1),
+        opacity 0.2s ease-out;
     }
 
     .stats-hero {
@@ -3101,7 +3103,6 @@
       width: 100%;
       height: auto;
       display: block;
-      image-rendering: -webkit-optimize-contrast;
     }
 
     .share-btn-grid {
@@ -4160,7 +4161,7 @@
           <li>Submitting valid inputs triggers a smooth height-morphing transition to a checkmark confirmation screen (<em>"Thank you for your suggestion, much appreciated."</em>), plays a celebration sound, launches a monochrome Lottie confetti burst, and offers <strong>Suggest Another</strong> or <strong>Done</strong> buttons.</li>
         </ul>
       </li>
-      <li><strong>Toast Notifications:</strong> Floating dark status pills appear above the footer/dock for feedback such as <em>"Vote recorded locally"</em>, <em>"Please enter both product names."</em>, <em>"Could not sync suggestion online."</em>, <em>"Saved chromazero-results.png"</em>, and <em>"Game link copied!"</em>.</li>
+      <li><strong>Toast Notifications:</strong> Floating dark status pills appear above the footer/dock for feedback such as <em>"Vote recorded locally"</em>, <em>"Please enter both product names."</em>, <em>"Could not sync suggestion online."</em>, <em>"Saved Image"</em>, and <em>"Game link copied!"</em>.</li>
     </ul>
 
     <h2>7. Technical Architecture &amp; Icon Rendering</h2>
@@ -9163,15 +9164,30 @@
       const previewCssW = (previewBox && previewBox.clientWidth > 0)
         ? previewBox.clientWidth
         : Math.min(484, Math.max(260, window.innerWidth - 84));
-      const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
-      const previewScale = Math.min(2.5, (previewCssW * dpr) / W);
+      const previewW = Math.round(Math.min(840, Math.max(660, previewCssW * 1.75)));
+      const previewH = Math.round((H / W) * previewW);
 
       const previewCanvas = document.createElement('canvas');
-      renderCardTo(previewCanvas, previewScale);
-      previewImg.src = previewCanvas.toDataURL('image/png');
+      previewCanvas.width = previewW;
+      previewCanvas.height = previewH;
+      const pctx = previewCanvas.getContext('2d');
+      pctx.imageSmoothingEnabled = true;
+      pctx.imageSmoothingQuality = 'medium';
+      pctx.drawImage(canvas, 0, 0, previewW, previewH);
+
+      const prevBlobUrl = previewImg.dataset.blobUrl;
+      const previewBlob = await new Promise(res => previewCanvas.toBlob(res, 'image/png'));
+      if (previewBlob) {
+        const nextUrl = URL.createObjectURL(previewBlob);
+        previewImg.dataset.blobUrl = nextUrl;
+        previewImg.src = nextUrl;
+      } else {
+        previewImg.src = previewCanvas.toDataURL('image/png');
+      }
       if (typeof previewImg.decode === 'function') {
         try { await previewImg.decode(); } catch (_) {}
       }
+      if (prevBlobUrl) URL.revokeObjectURL(prevBlobUrl);
       openModal(document.getElementById('share-modal'), document.getElementById('share-image-btn'));
     }
 
@@ -9221,7 +9237,7 @@
     document.getElementById('download-img-btn').addEventListener('click', () => {
       playClickSound();
       downloadShareImage();
-      showToast("Saved chromazero-results.png");
+      showToast("Saved Image");
     });
 
     document.getElementById('copy-link-btn').addEventListener('click', async () => {
