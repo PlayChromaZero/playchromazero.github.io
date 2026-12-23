@@ -584,7 +584,7 @@
         background: var(--black);
         color: var(--white);
         transform: translate(-1px, -1px);
-        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
       }
     }
 
@@ -593,7 +593,7 @@
       background: var(--black);
       color: var(--white);
       transform: translate(3px, 3px);
-      box-shadow: 0 0 0 rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.32);
     }
 
     .icon-btn.is-muted,
@@ -1178,7 +1178,7 @@
         background: var(--black);
         color: var(--white);
         transform: translate(-1px, -1px);
-        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+        box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.32);
       }
     }
 
@@ -1187,7 +1187,7 @@
       background: var(--black);
       color: var(--white);
       transform: translate(4px, 4px);
-      box-shadow: 0 0 0 rgba(0, 0, 0, 0.3);
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.32);
     }
 
     .helper-hint {
@@ -1939,6 +1939,17 @@
       box-shadow: 2px 2px 0 var(--black);
     }
 
+    @media (hover: hover) and (pointer: fine) {
+      .modal-head .icon-btn:hover {
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.32);
+      }
+    }
+
+    .modal-head .icon-btn:active,
+    .modal-head .icon-btn.is-key-active {
+      box-shadow: 0 0 0 rgba(0, 0, 0, 0.32);
+    }
+
     .modal-body {
       flex: 1;
       min-height: 0;
@@ -2626,13 +2637,208 @@
     }
 
     .info-download-btn {
+      position: relative;
       width: 100%;
       min-width: 0;
       margin-top: 14px;
       height: 46px;
-      padding: 0 20px;
+      padding: 0;
       font-size: 0.8rem;
       letter-spacing: 0.055em;
+      border-color: transparent;
+      background-clip: padding-box;
+    }
+
+    .info-download-btn::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border: 2px solid var(--black);
+      border-radius: var(--radius-md);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .btn-secondary.info-download-btn.is-busy,
+    .btn-secondary.info-download-btn.is-busy:hover,
+    .btn-secondary.info-download-btn.is-busy:active {
+      background: var(--white);
+      color: var(--black);
+      transform: translate3d(0, 0, 0);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .btn-secondary.info-download-btn.is-complete,
+    .btn-secondary.info-download-btn.is-complete:hover,
+    .btn-secondary.info-download-btn.is-complete:active {
+      background: var(--black);
+      color: var(--white);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
+    }
+
+    .info-dl-clip {
+      position: absolute;
+      inset: -1px;
+      display: block;
+      border-radius: calc(var(--radius-md) - 1px);
+      overflow: hidden;
+      transform: translateZ(0);
+      z-index: 1;
+    }
+
+    .info-dl-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 18px;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.28s var(--ease),
+        visibility 0s linear 0.28s;
+      pointer-events: none;
+    }
+
+    .info-download-btn:not(.is-busy) .info-dl-idle,
+    .info-download-btn.is-preparing .info-dl-loader,
+    .info-download-btn.is-downloading .info-dl-progress,
+    .info-download-btn.is-complete .info-dl-done {
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 0.28s var(--ease),
+        visibility 0s linear 0s;
+    }
+
+    .info-download-btn.is-complete .info-dl-progress {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.01s linear 0.28s,
+        visibility 0s linear 0.28s;
+    }
+
+    .info-dl-loader {
+      justify-content: space-between;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .info-dl-prep-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+    }
+
+    .info-dl-loader .cz-bar.is-btn-loader {
+      width: clamp(72px, 28%, 116px);
+      height: 10px;
+      border-radius: 3px;
+      box-shadow: none;
+      background: #efefef;
+      color: var(--black);
+    }
+
+    .info-dl-loader .cz-bar.is-btn-loader::after {
+      border-radius: 3px;
+    }
+
+    .info-download-btn:not(.is-preparing) .info-dl-loader .cz-bar-fill,
+    .info-download-btn:not(.is-preparing) .info-dl-loader .cz-bar-fill-b::before {
+      animation-play-state: paused;
+    }
+
+    .info-dl-progress {
+      padding: 0;
+    }
+
+    .info-dl-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      white-space: nowrap;
+    }
+
+    .info-dl-layer.is-base {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .info-dl-layer.is-fill {
+      background: var(--black);
+      color: var(--white);
+      overflow: hidden;
+      -webkit-clip-path: inset(0 calc(100% - var(--dl-pct, 0%)) 0 0);
+      clip-path: inset(0 calc(100% - var(--dl-pct, 0%)) 0 0);
+      will-change: clip-path;
+    }
+
+    .info-dl-layer.is-fill::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      left: -24px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.12) 0px,
+        rgba(255, 255, 255, 0.12) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+      animation: dlStripeGlide 0.72s linear infinite;
+      pointer-events: none;
+    }
+
+    .info-dl-layer.is-fill > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .info-download-btn:not(.is-downloading) .info-dl-layer.is-fill::before {
+      animation-play-state: paused;
+    }
+
+    .info-dl-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .info-dl-pct {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .info-dl-done {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    @keyframes dlStripeGlide {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(16.97px, 0, 0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .info-dl-state {
+        transition-duration: 0.01ms !important;
+      }
+      .info-dl-layer.is-fill::before {
+        animation: none !important;
+      }
     }
 
     .suggest-box-title {
@@ -3855,7 +4061,7 @@
       </li>
       <li><strong>About ChromaZero &amp; Suggest a Pair Modal:</strong>
         <ul>
-          <li>Explains the premise, shows desktop keyboard shortcuts, embeds the <strong>Suggest a Pair</strong> form (<code>Product 01</code> VS <code>Product 02</code>, max 48 characters each), and provides a direct <strong>Download Android APK</strong> button.</li>
+          <li>Explains the premise, shows desktop keyboard shortcuts, embeds the <strong>Suggest a Pair</strong> form (<code>Product 01</code> VS <code>Product 02</code>, max 48 characters each), and provides a <strong>Download Android APK</strong> button that transforms inline into a striped loader and live percentage progress bar.</li>
           <li>Submitting valid inputs triggers a smooth height-morphing transition to a checkmark confirmation screen (<em>"Thank you for your suggestion, much appreciated."</em>), plays a celebration sound, launches a monochrome Lottie confetti burst, and offers <strong>Suggest Another</strong> or <strong>Done</strong> buttons.</li>
         </ul>
       </li>
@@ -4487,13 +4693,57 @@
           </div>
         </div>
 
-        <button id="info-download-apk-btn" class="btn-secondary info-download-btn" type="button">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>Download Android APK</span>
+       <button id="info-download-apk-btn" class="btn-secondary info-download-btn" type="button">
+          <span class="info-dl-clip">
+            <span class="info-dl-state info-dl-idle">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download Android APK</span>
+            </span>
+
+            <span class="info-dl-state info-dl-loader" aria-hidden="true">
+              <span class="info-dl-prep-label">Preparing APK...</span>
+              <span class="cz-bar is-btn-loader">
+                <span class="cz-bar-fill cz-bar-fill-a"></span>
+                <span class="cz-bar-fill cz-bar-fill-b"></span>
+              </span>
+            </span>
+
+            <span class="info-dl-state info-dl-progress" aria-hidden="true">
+              <span class="info-dl-layer is-base">
+                <span class="info-dl-left">
+                  <svg class="info-dl-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Downloading APK...</span>
+                </span>
+                <span class="info-dl-pct">0%</span>
+              </span>
+              <span class="info-dl-layer is-fill">
+                <span class="info-dl-left">
+                  <svg class="info-dl-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  <span>Downloading APK...</span>
+                </span>
+                <span class="info-dl-pct">0%</span>
+              </span>
+            </span>
+
+            <span class="info-dl-state info-dl-done" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline class="info-dl-check-path" points="20 6 9 17 4 12"/>
+              </svg>
+              <span>Download Complete!</span>
+            </span>
+          </span>
         </button>
       </div>
     </div>
@@ -8920,18 +9170,122 @@
       }
     }
 
-    function triggerApkDownload() {
-      playClickSound();
-      showToast('Downloading ChromaZero.apk...');
-      const a = document.createElement('a');
-      a.href = CHROMAZERO_APK_URL;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+    const infoDownloadApkBtn = document.getElementById('info-download-apk-btn');
+    let isApkDownloading = false;
+
+    function getApkDownloadTiming() {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      let downlink = conn && typeof conn.downlink === 'number' && conn.downlink > 0 ? conn.downlink : null;
+      const rtt = conn && typeof conn.rtt === 'number' ? conn.rtt : 75;
+      const eff = conn && conn.effectiveType ? conn.effectiveType : '';
+
+      if (downlink === null && window.performance && typeof performance.getEntriesByType === 'function') {
+        const entries = performance.getEntriesByType('resource').filter(
+          (e) => e.transferSize > 4000 && e.duration > 20
+        );
+        if (entries.length) {
+          const totalBytes = entries.reduce((s, e) => s + e.transferSize, 0);
+          const totalMs = entries.reduce((s, e) => s + Math.max(1, (e.responseEnd - e.responseStart) || e.duration), 0);
+          downlink = Math.min(20, Math.max(0.4, (totalBytes * 8) / (totalMs * 1000)));
+        }
+      }
+
+      if (eff === 'slow-2g' || eff === '2g' || (downlink !== null && downlink < 1.5)) {
+        return { duration: 4200, triggerPct: 18 };
+      }
+      if (eff === '3g' || (downlink !== null && downlink < 4)) {
+        return { duration: 3400, triggerPct: 35 };
+      }
+      if (downlink !== null && downlink < 7.5) {
+        return { duration: 2700, triggerPct: 55 };
+      }
+
+      const rttPenalty = rtt > 150 ? 15 : (rtt > 100 ? 8 : 0);
+      return {
+        duration: 2200 + (rtt > 150 ? 500 : 0),
+        triggerPct: Math.max(20, 75 - rttPenalty)
+      };
     }
 
-    document.getElementById('info-download-apk-btn')?.addEventListener('click', triggerApkDownload);
+    function triggerApkDownload() {
+      if (isApkDownloading || !infoDownloadApkBtn) return;
+      isApkDownloading = true;
+      playClickSound();
+
+      const pctEls = infoDownloadApkBtn.querySelectorAll('.info-dl-pct');
+      let lastLabel = '';
+      const setProgress = (pct) => {
+        const clamped = Math.max(0, Math.min(100, pct));
+        infoDownloadApkBtn.style.setProperty('--dl-pct', `${clamped.toFixed(2)}%`);
+        const label = `${Math.round(clamped)}%`;
+        if (label !== lastLabel) {
+          lastLabel = label;
+          pctEls.forEach((el) => { el.textContent = label; });
+        }
+      };
+
+      const startBrowserDownload = () => {
+        const a = document.createElement('a');
+        a.href = CHROMAZERO_APK_URL;
+        a.download = 'ChromaZero.apk';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+
+      infoDownloadApkBtn.setAttribute('aria-disabled', 'true');
+      infoDownloadApkBtn.setAttribute('aria-label', 'Downloading Android APK');
+      setProgress(0);
+      infoDownloadApkBtn.classList.remove('is-preparing', 'is-complete');
+      infoDownloadApkBtn.classList.add('is-busy', 'is-downloading');
+
+      const { duration, triggerPct } = getApkDownloadTiming();
+      const startTime = performance.now();
+      let apkTriggered = false;
+
+      function stepDownload(now) {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        const eased = cubicBezierEase(rawT, 0.32, 0.08, 0.22, 1);
+        const pct = eased * 100;
+
+        if (!apkTriggered && pct >= triggerPct) {
+          apkTriggered = true;
+          startBrowserDownload();
+        }
+
+        setProgress(pct);
+
+        if (rawT < 1) {
+          requestAnimationFrame(stepDownload);
+        } else {
+          if (!apkTriggered) {
+            apkTriggered = true;
+            startBrowserDownload();
+          }
+          setProgress(100);
+          setTimeout(() => {
+            infoDownloadApkBtn.classList.remove('is-downloading');
+            infoDownloadApkBtn.classList.add('is-complete');
+            infoDownloadApkBtn.setAttribute('aria-label', 'Download Complete');
+            playConfirmSound();
+
+            setTimeout(() => {
+              infoDownloadApkBtn.classList.remove('is-complete', 'is-busy');
+              infoDownloadApkBtn.removeAttribute('aria-disabled');
+              infoDownloadApkBtn.removeAttribute('aria-label');
+              setTimeout(() => setProgress(0), 320);
+              isApkDownloading = false;
+            }, 2100);
+          }, 180);
+        }
+      }
+
+      requestAnimationFrame(stepDownload);
+    }
+
+    infoDownloadApkBtn?.addEventListener('click', triggerApkDownload);
 
     infoBtn.addEventListener('click', (e) => {
       playClickSound();
