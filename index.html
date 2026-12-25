@@ -145,6 +145,7 @@
     }
 
     a {
+      cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
@@ -4207,10 +4208,10 @@
   <header id="site-header" class="header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="./" class="brand-name">chromazero</a>
+        <a data-href="./" class="brand-name" role="link" tabindex="0">chromazero</a>
       </div>
 
-      <a href="./" class="header-center" aria-label="ChromaZero Home">
+      <a data-href="./" class="header-center" role="link" tabindex="0" aria-label="ChromaZero Home">
         <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" aria-hidden="true">
           <path d="M313.6,39.21 L357.85,39.27 L357.82,100.17 L226.28,285.11 A0.71 0.71 0 0 0 226.86,286.23 L361.23,286.23 L361.18,357.75 L197.03,357.75 L197.04,286.07 A87.12 87.12 0 0 1 147.08,271.8 L105.06,330.11 A97.67 55.51 59.62 0 1 35.75,230.57 A159.66 159.66 0 0 1 196.93,39.75 L196.93,110.38 A88.61 87.42 -18.83 0 0 147.04,271.74 Z" fill="#010101"/>
         </svg>
@@ -4631,7 +4632,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <span>Made by</span>
-      <a href="https://fillabrona.github.io" target="_blank" rel="noopener noreferrer">Fillabrona</a>
+      <a data-href="https://fillabrona.github.io" target="_blank" rel="noopener noreferrer" role="link" tabindex="0">Fillabrona</a>
     </div>
   </footer>
 
@@ -7244,13 +7245,46 @@
       }
     }
 
+    function openDataLink(link, forceNewTab = false) {
+      const url = link.dataset.href;
+      if (!url) return;
+      if (forceNewTab || link.target === '_blank') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.href = url;
+      }
+    }
+
     document.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a[data-href]') : null;
+      if (link) {
+        openDataLink(link, e.ctrlKey || e.metaKey || e.shiftKey);
+        return;
+      }
       const btn = e.target instanceof Element ? e.target.closest('button') : null;
       if (btn) {
         ensureBgMusicStarted();
         if (e.detail > 0 && !btn.closest('.modal-backdrop')) {
           btn.blur();
         }
+      }
+    });
+
+    document.addEventListener('auxclick', (e) => {
+      if (e.button !== 1) return;
+      const link = e.target instanceof Element ? e.target.closest('a[data-href]') : null;
+      if (link) {
+        e.preventDefault();
+        openDataLink(link, true);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const link = e.target instanceof Element ? e.target.closest('a[data-href]') : null;
+      if (link) {
+        e.preventDefault();
+        openDataLink(link, e.ctrlKey || e.metaKey || e.shiftKey);
       }
     });
 
